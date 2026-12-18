@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mind the gap, que vamos ocho</title>
+<meta name="claude:search" content="Guía de viaje interactiva en español para visitar Edimburgo y Londres en familia. Tarjetas de lugares con filtros por historia, museos, paseos y comida, enlaces a Google Maps y una lista de favoritos para decidir el plan. Estilo de guía de viaje limpia, parecida a una lista de Google Maps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: cabecera, pestañas de ciudad, filtros, rejilla de tarjetas, lista de favoritos */
+:root{
+  --bg:#eef1f4; --card:#ffffff; --ink:#14213d; --muted:#5a6578; --line:#d5dbe3;
+  --accent:#5b3a85; --accent-soft:#ece5f5; --free:#1f7a4d; --free-soft:#dff3e8;
+  --display:'Fraunces',Georgia,serif; --body:'DM Sans',system-ui,sans-serif;
+  color-scheme:light;
+}
+:root[data-city="londres"]{--accent:#b3282d; --accent-soft:#fbe7e7}
+:root[data-city="tcg"]{--accent:#0b6e8a; --accent-soft:#dff0f5}
+:root[data-city="comida"]{--accent:#a85a00; --accent-soft:#fbeedd}
+[hidden]{display:none!important}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1624; --card:#18223a; --ink:#e8ecf4; --muted:#9aa6bd; --line:#2a3654;
+    --accent:#b69be0; --accent-soft:#2b2347; --free:#6fd6a2; --free-soft:#163a2a; color-scheme:dark;
+  }
+  :root[data-city="londres"]:not([data-theme="light"]){--accent:#ff8a8d; --accent-soft:#40202a}
+  :root[data-city="tcg"]:not([data-theme="light"]){--accent:#6fd0ea; --accent-soft:#16323d}
+  :root[data-city="comida"]:not([data-theme="light"]){--accent:#ffb866; --accent-soft:#3a2a14}
+}
+:root[data-theme="dark"]{
+  --bg:#0f1624; --card:#18223a; --ink:#e8ecf4; --muted:#9aa6bd; --line:#2a3654;
+  --accent:#b69be0; --accent-soft:#2b2347; --free:#6fd6a2; --free-soft:#163a2a; color-scheme:dark;
+}
+:root[data-theme="dark"][data-city="londres"]{--accent:#ff8a8d; --accent-soft:#40202a}
+:root[data-theme="dark"][data-city="tcg"]{--accent:#6fd0ea; --accent-soft:#16323d}
+:root[data-theme="dark"][data-city="comida"]{--accent:#ffb866; --accent-soft:#3a2a14}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
+h1,h2,h3{text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 8px}
+header h1{font:800 clamp(30px,6vw,48px)/1.05 var(--display);margin:0 0 8px;letter-spacing:-.5px}
+header p{margin:0;color:var(--muted);max-width:62ch}
+.tabs{display:flex;gap:8px;margin:20px 0 12px;border-bottom:2px solid var(--line)}
+.tab{appearance:none;border:0;background:none;color:var(--muted);font:700 17px var(--body);padding:10px 16px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab small{font-weight:500;margin-left:6px;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 16px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 14px var(--body);padding:7px 14px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .chip[aria-pressed="true"]{color:#14213d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip[aria-pressed="true"]{color:#14213d}}
+.count{margin-left:auto;color:var(--muted);font-size:14px}
+.note{font-size:14px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h3{margin:0;font:600 20px/1.2 var(--display)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.2px;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.tag.free{background:var(--free-soft);color:var(--free)}
+.tag.price{background:var(--ink);color:var(--bg)}
+.tag.nodata{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.pt{font-size:14px;margin:0 0 8px;color:var(--ink)}
+.pt small{color:var(--muted)}
+.fbar select{font:500 15px var(--body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.fbar label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
+.fbar label.chk{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px;color:var(--ink)}
+ol.rlist li.origin{counter-increment:none}
+ol.rlist li.origin::before{content:"\2691";background:var(--ink);color:var(--bg);font-size:13px}
+li.origin .stop{font-style:italic}
+.tag.loc{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+.card p{margin:0;font-size:15px}
+.facts{margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--muted);display:grid;gap:3px}
+.facts b{color:var(--ink);font-weight:700}
+.tip{font-size:14px;border-top:1px dashed var(--line);padding-top:8px;color:var(--muted)}
+.row{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+.btn{flex:1;text-align:center;text-decoration:none;font:700 14px var(--body);padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.fav[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .btn.fav[aria-pressed="true"]{color:#14213d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.fav[aria-pressed="true"]{color:#14213d}}
+.src{font-size:12.5px}
+.src a{color:var(--accent)}
+details.route{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;margin:0 0 16px;padding:0}
+details.route>summary{cursor:pointer;font:700 17px var(--body);padding:14px 16px;list-style-position:inside}
+details.route>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.rform{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:0 16px 14px;align-items:end}
+.rform label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.rform select{font:500 15px var(--body);padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0;width:100%}
+.rform label.chk{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px;color:var(--ink)}
+.btn.go{background:var(--accent);border-color:var(--accent);color:#fff;flex:none}
+:root[data-theme="dark"] .btn.go{color:#14213d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.go{color:#14213d}}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+#r-out{padding:0 16px 16px}
+.rsum{margin:0 0 8px;font-size:15px}
+.rmsg{margin:0;color:var(--muted);font-size:14px}
+ol.rlist{list-style:none;counter-reset:s;margin:8px 0 12px;padding:0;display:grid;gap:0}
+ol.rlist li{counter-increment:s;position:relative;padding:0 0 14px 42px;min-width:0}
+ol.rlist li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px/28px var(--body);text-align:center}
+:root[data-theme="dark"] ol.rlist li::before{color:#14213d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) ol.rlist li::before{color:#14213d}}
+ol.rlist li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.rlist .leg{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
+.rlist .leg a,.rlist .stop a{color:var(--accent)}
+.rlist .stop{font-weight:700;font-size:16px}
+.rlist .hint{font-size:13.5px;color:var(--muted)}
+.ractions{display:flex;flex-wrap:wrap;gap:8px}
+.ractions .btn{flex:none;padding:9px 14px}
+section.list{margin:36px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+section.list h2{margin:0 0 4px;font:800 26px var(--display)}
+section.list ul{margin:12px 0;padding-left:20px}
+section.list li{margin:3px 0}
+.empty{color:var(--muted)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:28px 0}
+.tips div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tips h3{margin:0 0 6px;font:600 18px var(--display)}
+.tips p{margin:0;font-size:14.5px;color:var(--muted)}
+footer{padding:8px 0 40px;color:var(--muted);font-size:13px}
+:root[data-city="plan"]{--accent:#2d6a4f; --accent-soft:#dff3e8}
+:root[data-city="info"]{--accent:#475569; --accent-soft:#e8edf3}
+@media (prefers-color-scheme:dark){
+  :root[data-city="plan"]:not([data-theme="light"]){--accent:#6fd6a2; --accent-soft:#163a2a}
+  :root[data-city="info"]:not([data-theme="light"]){--accent:#b6c2d1; --accent-soft:#252d38}
+}
+:root[data-theme="dark"][data-city="plan"]{--accent:#6fd6a2; --accent-soft:#163a2a}
+:root[data-theme="dark"][data-city="info"]{--accent:#b6c2d1; --accent-soft:#252d38}
+.tabs{overflow-x:auto;scrollbar-width:thin}
+.tab{white-space:nowrap}
+.sky{display:block;width:100%;height:56px;color:var(--accent);opacity:.28;margin:10px 0 0}
+
+/* ===== Rediseño: menú lateral, cabecera y tarjetas ===== */
+:root[data-city="rain"]{--accent:#2563a8;--accent-soft:#e1ecf9;--hero1:#173a6b;--hero2:#4a86c8}
+:root[data-theme="dark"][data-city="rain"]{--accent:#8ec1f5;--accent-soft:#1d2f47}
+@media (prefers-color-scheme:dark){:root[data-city="rain"]:not([data-theme="light"]){--accent:#8ec1f5;--accent-soft:#1d2f47}}
+.rday{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;box-shadow:var(--sh);overflow:hidden}
+.rday>summary{cursor:pointer;padding:14px 16px;font:700 17px var(--display);display:flex;gap:10px;align-items:center;list-style:none}
+.rday>summary::-webkit-details-marker{display:none}
+.rday>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.rday[open]>summary::after{transform:rotate(-135deg)}
+.rbody{padding:0 16px 14px}
+.ritem{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--line)}
+.ritem h4{margin:0;font:700 16px var(--body);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ritem .rm{font-size:14px;color:var(--muted)}
+.ritem .rh{font-size:14.5px}
+.ritem .rrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.ritem .rrow .btn{flex:none;padding:6px 10px;font-size:13px}
+.st{font:700 12px var(--body);padding:2px 8px;border-radius:999px;background:var(--free-soft);color:var(--free)}
+.st.d{background:#fdf0d5;color:#8a5a00}
+.rclosed{font-size:13.5px;color:var(--muted);padding-top:10px;border-top:1px solid var(--line)}
+.rspecial{background:var(--accent-soft);border-radius:12px;padding:12px 14px;margin:6px 0 8px;font-size:14.5px}
+.rspecial b{display:block;margin-bottom:4px}
+:root[data-city="mine"]{--accent:#b0245f;--accent-soft:#fbe6ef;--hero1:#7d1346;--hero2:#d04a80}
+:root[data-theme="dark"][data-city="mine"]{--accent:#ff8fb8;--accent-soft:#3d1f2e}
+@media (prefers-color-scheme:dark){:root[data-city="mine"]:not([data-theme="light"]){--accent:#ff8fb8;--accent-soft:#3d1f2e}}
+.badge{margin-left:auto;background:var(--accent);color:#fff;font:700 12px var(--body);min-width:22px;height:22px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
+.mine-x{flex:none!important}
+#mine-form .btn.go{align-self:end}
+:root{--hero1:#3b2566;--hero2:#7a52b3;--sh:0 1px 2px rgba(20,33,61,.06),0 6px 18px rgba(20,33,61,.07)}
+:root[data-city="londres"]{--hero1:#7d1a1f;--hero2:#cc4147}
+:root[data-city="tcg"]{--hero1:#0a4a5e;--hero2:#1a95b5}
+:root[data-city="comida"]{--hero1:#7a4000;--hero2:#d0791a}
+:root[data-city="plan"]{--hero1:#1b4d38;--hero2:#3f956f}
+:root[data-city="info"]{--hero1:#334155;--hero2:#6b7c93}
+body{background:radial-gradient(1200px 500px at 85% -120px,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%),var(--bg);min-height:100vh}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 0;margin:0 -16px;padding-left:16px;padding-right:16px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.menu-btn{appearance:none;border:1px solid var(--line);background:var(--card);width:44px;height:44px;border-radius:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;box-shadow:var(--sh);flex:none}
+.menu-btn span{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink);transition:transform .25s,opacity .2s}
+.menu-btn:focus-visible,.drawer button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.crumb{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.crumb b{font:700 16px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb span{font-size:13px;color:var(--accent);font-weight:700}
+.scrim{position:fixed;inset:0;background:rgba(10,16,30,.5);z-index:40;opacity:0;transition:opacity .25s}
+.scrim.on{opacity:1}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);z-index:50;background:var(--card);color:var(--ink);transform:translateX(-105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:8px 0 30px rgba(10,16,30,.25);display:flex;flex-direction:column;padding:0 0 16px;overflow-y:auto;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:22px 18px 18px;color:#fff;background:linear-gradient(135deg,var(--hero1),var(--hero2))}
+.drawer-kicker{font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.drawer-title{font:800 26px/1.05 var(--display);margin-top:6px}
+.drawer-x{appearance:none;border:0;background:rgba(255,255,255,.18);color:#fff;width:36px;height:36px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer;flex:none}
+.nav-group{margin:12px 10px 4px}
+.nav-parent,.drawer .tab{appearance:none;border:0;background:none;width:100%;display:flex;align-items:center;gap:12px;text-align:left;font:700 16px var(--body);color:var(--ink);padding:12px 12px;border-radius:12px;cursor:pointer;margin:0}
+.nav-parent:hover,.drawer .tab:hover{background:var(--accent-soft)}
+.nav-parent .chev{margin-left:auto;width:9px;height:9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .25s;margin-right:4px}
+.nav-parent[aria-expanded="false"] .chev{transform:rotate(-45deg)}
+.nav-sub{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s ease}
+.nav-sub>div{overflow:hidden;margin-left:22px;padding-left:10px;border-left:2px solid var(--line)}
+.nav-sub.closed{grid-template-rows:0fr}
+.drawer .nav-sub .tab{font-weight:500;font-size:15.5px;padding:10px 12px}
+.drawer .tab.top{width:calc(100% - 20px);margin:2px 10px}
+.drawer .tab[aria-selected="true"]{background:var(--accent-soft);color:var(--ink);box-shadow:inset 4px 0 0 var(--accent);border-bottom:0;font-weight:700}
+.drawer .tab small{display:none}
+.ico{font-size:20px;width:26px;text-align:center;flex:none}
+.drawer-foot{margin:auto 18px 0;padding-top:14px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+body.nav-open{overflow:hidden}
+.hero{margin:18px 0 6px;padding:0;border-radius:22px;overflow:hidden;position:relative;color:#fff;background:linear-gradient(135deg,var(--hero1),var(--hero2));box-shadow:0 10px 30px color-mix(in srgb,var(--hero1) 35%,transparent);transition:background .4s}
+.hero-in{padding:26px 24px 8px;position:relative;z-index:1}
+.hero .kick{font:700 12.5px var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin:0 0 8px;color:#fff}
+.hero h1{font:800 clamp(34px,7vw,56px)/1 var(--display);margin:0 0 12px;letter-spacing:-1px;color:#fff}
+.hero p{color:rgba(255,255,255,.92);max-width:56ch}
+.hero .sky{color:#fff;opacity:.2;margin:6px 0 0;height:64px}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(2px 2px at 12% 22%,#fff8,transparent),radial-gradient(2px 2px at 38% 12%,#fff6,transparent),radial-gradient(3px 3px at 62% 30%,#fff7,transparent),radial-gradient(2px 2px at 82% 16%,#fff6,transparent),radial-gradient(2px 2px at 92% 44%,#fff5,transparent),radial-gradient(2px 2px at 24% 52%,#fff5,transparent);pointer-events:none}
+.card{border-radius:16px;box-shadow:var(--sh);border-top:4px solid var(--accent);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,33,61,.08),0 14px 28px rgba(20,33,61,.12)}
+.card h3{font-size:21px}
+.chip{transition:background .15s,transform .1s}
+.chip:hover{transform:translateY(-1px)}
+.tips div,.tw{border-radius:16px}
+.tips div{box-shadow:var(--sh)}
+.ph{position:relative;padding-left:14px}
+.ph::before{content:"";position:absolute;left:0;top:.2em;bottom:.2em;width:5px;border-radius:3px;background:var(--accent)}
+footer{margin-top:28px}
+@media (max-width:520px){.hero-in{padding:22px 18px 6px}.hero{border-radius:18px}}
+@media (prefers-reduced-motion:reduce){.drawer,.scrim,.nav-sub{transition:none}}
+@media print{.topbar,.drawer,.scrim,.hero .sky{display:none!important}.hero{background:none!important;color:#000;box-shadow:none}.hero h1,.hero p,.hero .kick{color:#000}}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 14px}
+.tools input[type=search]{flex:1 1 220px;min-width:0;font:500 15px var(--body);padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.tools label.chk{display:flex;align-items:center;gap:6px;font-size:14px}
+details.mapbox{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;margin:0 0 16px}
+details.mapbox>summary{cursor:pointer;font:700 17px var(--body);padding:14px 16px;list-style-position:inside}
+#mapsvg,#mapinfo{padding:0 16px}
+#mapinfo{padding-bottom:14px;font-size:15px}
+.smap{width:100%;height:auto;display:block}
+.smbg{fill:var(--accent-soft)}
+.smline{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:6 5;opacity:.7}
+.smap .dot{cursor:pointer}
+.smap .dot circle{stroke:var(--bg);stroke-width:2}
+.smap .dot:focus-visible circle,.smap .dot:hover circle{stroke:var(--ink);stroke-width:3}
+.smap text{fill:#fff;font:700 13px var(--body);pointer-events:none}
+.smbg{fill:#f1ede4}
+.sm-park{fill:#cfe6c6;stroke:#b3d4a8;stroke-width:1}
+.sm-water{fill:none;stroke:#a8d0ea;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+.sm-road{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.smap text.sm-geo{font:italic 600 10.5px var(--body);fill:#5f7f94;paint-order:stroke;stroke:#f1ede4;stroke-width:3px}
+.smap text.sm-geo-park{fill:#5b8a52}
+.smap text.sm-geo-road{fill:#8a7f6a}
+.smap text.sm-lab{fill:#1c2b44;font:600 11px var(--body);paint-order:stroke;stroke:#fffdf6;stroke-width:3.5px;stroke-linejoin:round}
+:root[data-theme="dark"] .smbg{fill:#1b2438}
+:root[data-theme="dark"] .sm-park{fill:#23402f;stroke:#2d5240}
+:root[data-theme="dark"] .sm-water{stroke:#2e5b80}
+:root[data-theme="dark"] .sm-road{stroke:#34405c}
+:root[data-theme="dark"] .smap text.sm-geo{fill:#8fb2c8;stroke:#1b2438}
+:root[data-theme="dark"] .smap text.sm-geo-park{fill:#7fb08a}
+:root[data-theme="dark"] .smap text.sm-geo-road{fill:#a3a9b8}
+:root[data-theme="dark"] .smap text.sm-lab{fill:#e8ecf4;stroke:#1b2438}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .smbg{fill:#1b2438}
+  :root:not([data-theme="light"]) .sm-park{fill:#23402f;stroke:#2d5240}
+  :root:not([data-theme="light"]) .sm-water{stroke:#2e5b80}
+  :root:not([data-theme="light"]) .sm-road{stroke:#34405c}
+  :root:not([data-theme="light"]) .smap text.sm-geo{fill:#8fb2c8;stroke:#1b2438}
+  :root:not([data-theme="light"]) .smap text.sm-geo-park{fill:#7fb08a}
+  :root:not([data-theme="light"]) .smap text.sm-geo-road{fill:#a3a9b8}
+  :root:not([data-theme="light"]) .smap text.sm-lab{fill:#e8ecf4;stroke:#1b2438}
+}
+.smleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:8px 0 12px}
+.smleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.grid.compact .card>p:not(.pt),.grid.compact .facts,.grid.compact .tip,.grid.compact .src{display:none}
+.card.spot{outline:4px solid var(--accent);outline-offset:3px}
+.addday{font:500 14px var(--body);padding:9px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0;max-width:100%}
+.addday-sel{font:500 15px var(--body);padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ph{margin:34px 0 8px;font:800 24px var(--display)}
+.ph:first-child{margin-top:8px}
+.rform input{font:500 15px var(--body);padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0;width:100%}
+.daytabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.dtab{appearance:none;flex:none;display:grid;gap:1px;text-align:left;border:1px solid var(--line);border-left-width:5px;background:var(--card);color:var(--ink);font:500 13px var(--body);padding:8px 12px;border-radius:10px;cursor:pointer;min-width:98px}
+.dtab b{font:700 15px var(--body)}
+.dtab small{color:var(--muted)}
+.dtab.de{border-left-color:#5b3a85}
+.dtab.dl{border-left-color:#b3282d}
+.dtab[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.dtab[aria-pressed="true"] small{color:#fff}
+:root[data-theme="dark"] .dtab[aria-pressed="true"],:root[data-theme="dark"] .dtab[aria-pressed="true"] small{color:#14213d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dtab[aria-pressed="true"],:root:not([data-theme="light"]) .dtab[aria-pressed="true"] small{color:#14213d}}
+.dh{margin:6px 0 8px;font:700 20px var(--display)}
+.warns{margin:0 0 12px;padding:10px 14px 10px 30px;background:#fff4d6;color:#4a3500;border-radius:8px;font-size:14.5px}
+:root[data-theme="dark"] .warns{background:#3d3210;color:#ffe9a8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .warns{background:#3d3210;color:#ffe9a8}}
+.dlist .mv{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+.mini{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;min-width:32px;height:32px;cursor:pointer;font:600 14px var(--body)}
+.mini:disabled{opacity:.35;cursor:default}
+.smapbox{margin:6px 0 12px;max-width:640px}
+.tw{overflow-x:auto}
+.ctable{width:100%;border-collapse:collapse;font-size:14.5px}
+.ctable th,.ctable td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ctable .num{text-align:right;white-space:nowrap}
+.blist{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.blist li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.blist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.blist input{margin-top:5px;width:18px;height:18px;flex:none}
+.cbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.cbox textarea{width:100%;min-height:110px;font:500 14px var(--body);padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.cbox code{display:block;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.cbox label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.cbox input[type=text]{font:500 15px var(--body);padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font:600 14px var(--body);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:92vw}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.itab{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0}
+.itab th,.itab td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+#print-plan{display:none}
+@media print{
+  body.pp .wrap>*:not(#print-plan){display:none!important}
+  body.pp #print-plan{display:block;color:#000}
+  body.pp #print-plan h1{font-size:22px} body.pp #print-plan h2{font-size:17px;margin:18px 0 4px;break-after:avoid}
+  .tabs,.bar,.tools,details.route,details.mapbox,.row,.tips,#toast{display:none!important}
+}
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <button class="menu-btn" id="menu-btn" aria-label="Abrir el menú" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+    <div class="crumb" id="crumb"><b>Mind the gap, que vamos ocho</b><span id="crumb-sec">Explorar · Edimburgo</span></div>
+  </div>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <nav class="drawer" id="drawer" aria-label="Menú principal" aria-hidden="true">
+    <div class="drawer-head">
+      <div><div class="drawer-kicker">19 – 27 de diciembre</div><div class="drawer-title">Mind the gap,<br>que vamos ocho</div></div>
+      <button class="drawer-x" id="drawer-x" aria-label="Cerrar el menú">&times;</button>
+    </div>
+    <div class="nav-group">
+      <button class="nav-parent" id="nav-explore" aria-expanded="true" aria-controls="nav-sub"><span class="ico">🧭</span><span>Explorar</span><span class="chev" aria-hidden="true"></span></button>
+      <div class="nav-sub" id="nav-sub">
+        <div>
+          <button class="tab" id="tab-edimburgo" aria-selected="true" data-city="edimburgo"><span class="ico">🏰</span>Edimburgo</button>
+          <button class="tab" id="tab-londres" aria-selected="false" data-city="londres"><span class="ico">🎡</span>Londres</button>
+          <button class="tab" id="tab-tcg" aria-selected="false" data-city="tcg"><span class="ico">🎴</span>Tcg</button>
+          <button class="tab" id="tab-comida" aria-selected="false" data-city="comida"><span class="ico">🍽️</span>Comida y pubs</button>
+        </div>
+      </div>
+    </div>
+    <button class="tab top" id="tab-plan" aria-selected="false" data-city="plan"><span class="ico">🗓️</span>Plan por días</button>
+    <button class="tab top" id="tab-rain" aria-selected="false" data-city="rain"><span class="ico">☔</span>Si llueve</button>
+    <button class="tab top" id="tab-mine" aria-selected="false" data-city="mine"><span class="ico">📌</span>Nuestros hallazgos<span class="badge" id="mine-badge" hidden>0</span></button>
+    <button class="tab top" id="tab-info" aria-selected="false" data-city="info"><span class="ico">🧳</span>Antes de viajar</button>
+    <p class="drawer-foot">Edimburgo del 19 al 23 · Londres del 23 al 27</p>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-in">
+      <p class="kick">Navidad en familia · 8 viajeros</p>
+      <h1>Mind the gap,<br>que vamos ocho</h1>
+      <p>De los castillos de Edimburgo al Big Ben, con paradas para comer bien y barato. Marca lo que te guste y comparad la lista entre todos.</p>
+    </div>
+    <svg class="sky" viewBox="0 0 600 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><polygon fill="currentColor" points="0,60 0,46 24,46 24,38 32,38 32,30 36,26 40,30 40,38 52,38 52,44 70,44 70,36 80,36 80,28 84,22 88,28 88,36 100,36 100,42 120,42 120,34 128,34 128,26 132,12 136,26 136,34 150,34 150,44 175,44 175,38 190,38 190,46 210,46 210,40 224,40 224,46 300,46 300,48 330,48 330,42 346,42 346,36 350,36 350,20 354,36 358,36 358,42 372,42 372,26 380,26 380,8 384,2 388,8 388,26 396,26 396,48 410,48 410,40 420,40 420,34 425,28 430,34 430,40 440,40 440,48 462,48 462,30 480,14 498,30 498,48 520,48 520,38 560,38 560,48 600,48 600,60"/></svg>
+  </header>
+
+  <div class="bar" id="filters" role="group" aria-label="Filtrar por tipo">
+    <button class="chip" aria-pressed="true" data-f="todos">Todo</button>
+    <button class="chip" aria-pressed="false" data-f="historia">Historia</button>
+    <button class="chip" aria-pressed="false" data-f="museos">Museos</button>
+    <button class="chip" aria-pressed="false" data-f="paseos">Paseos y vistas</button>
+    <button class="chip" aria-pressed="false" data-f="vistas">Terrazas y vistas</button>
+    <button class="chip" aria-pressed="false" data-f="gratis">Gratis</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="bar" id="filters-tcg" role="group" aria-label="Filtrar por ciudad" hidden>
+    <button class="chip" aria-pressed="true" data-z="todos">Todo</button>
+    <button class="chip" aria-pressed="false" data-z="edimburgo">Edimburgo</button>
+    <button class="chip" aria-pressed="false" data-z="londres">Londres</button>
+    <span class="count" id="count2"></span>
+  </div>
+
+  <div class="bar fbar" id="filters-food" role="group" aria-label="Filtrar comida" hidden>
+    <button class="chip" aria-pressed="true" data-fz="todos">Todo</button>
+    <button class="chip" aria-pressed="false" data-fz="edimburgo">Edimburgo</button>
+    <button class="chip" aria-pressed="false" data-fz="londres">Londres</button>
+    <label for="f-area">Zona<select id="f-area"></select></label>
+    <label for="f-price">Precio<select id="f-price">
+      <option value="todos">Cualquiera</option><option value="1">£ (hasta unas £10)</option><option value="2">££ (£10 a £25)</option><option value="3">£££ (más de £25)</option><option value="0">Sin dato</option>
+    </select></label>
+    <label for="f-sort">Ordenar<select id="f-sort">
+      <option value="barato">Más baratos primero</option><option value="caro">Más caros primero</option><option value="nombre">Por nombre</option>
+    </select></label>
+    <label class="chk" for="f-view"><input type="checkbox" id="f-view"> Solo con terraza o vistas</label>
+    <span class="count" id="count3"></span>
+  </div>
+
+  <p class="note" id="note"></p>
+  <div class="tools" id="tools">
+    <input type="search" id="q" placeholder="Buscar por nombre o tema" aria-label="Buscar lugares">
+    <label class="chk" for="compact"><input type="checkbox" id="compact"> Vista compacta</label>
+    <button class="btn" type="button" id="surprise" style="flex:none">Sorpréndeme</button>
+  </div>
+  <details class="mapbox" id="mapbox">
+    <summary>Mapa esquemático de esta pestaña</summary>
+    <div id="mapsvg"></div>
+    <p id="mapinfo"></p>
+  </details>
+  <details class="route" id="route">
+    <summary id="route-sum">Crear recorrido</summary>
+    <div class="rform">
+      <label for="r-type">Tipo de lugar<select id="r-type"></select></label>
+      <label for="r-start">Zona de partida<select id="r-start"></select></label>
+      <label for="r-n">Paradas<select id="r-n">
+        <option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option>
+      </select></label>
+      <label class="chk" for="r-fav"><input type="checkbox" id="r-fav"> Solo mis favoritos</label>
+      <button class="btn go" id="r-go" type="button">Generar recorrido</button>
+    </div>
+    <div id="r-out" aria-live="polite"></div>
+  </details>
+
+  <div class="grid" id="grid" aria-live="polite"></div>
+
+  <section id="panel-plan" hidden aria-label="Plan del viaje">
+    <h2 class="ph">Itinerario por días</h2>
+    <div class="rform">
+      <label for="t-start">Primer día<input type="date" id="t-start"></label>
+      <label for="t-ne">Días en Edimburgo<select id="t-ne"></select></label>
+      <label for="t-nl">Días en Londres<select id="t-nl"></select></label>
+      <label for="t-people">Viajeros<input type="number" id="t-people" min="1" max="20"></label>
+    </div>
+    <p class="rmsg" style="font-size:13px;margin:0 0 10px">El primer día de Londres (miércoles 23) es el del vuelo desde Edimburgo, temprano por la mañana. Los avisos de cierres se calculan con las fechas que pongas. Todo se guarda en este navegador.</p>
+    <div class="daytabs" id="day-tabs"></div>
+    <div id="day-view"></div>
+
+    <h2 class="ph">Presupuesto estimado</h2>
+    <div id="budget"></div>
+
+    <h2 class="ph">Reservas y trámites</h2>
+    <div id="book"></div>
+
+    <h2 class="ph">Comparar favoritos entre todos</h2>
+    <div class="cbox">
+      <p style="margin:0;font-size:14.5px"><b>1.</b> Cada persona marca sus "Me gusta" en su móvil. <b>2.</b> Escribe tu nombre, copia tu código y envíalo por el chat. <b>3.</b> Quien organiza pega los códigos de todos, una línea por persona, y pulsa "Calcular".</p>
+      <label for="c-name">Tu nombre<input type="text" id="c-name" maxlength="30" autocomplete="off"></label>
+      <code id="c-code"></code>
+      <div class="ractions"><button class="btn" type="button" id="c-copy">Copiar mi código</button><span id="c-copied" class="empty" style="align-self:center;font-size:14px"></span></div>
+      <label for="c-in">Códigos de los demás (una línea por persona, por ejemplo "Ana: G1-…")<textarea id="c-in" spellcheck="false"></textarea></label>
+      <div class="ractions"><label for="c-min" style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink)">Mínimo de votos <select id="c-min" class="addday-sel"></select></label><button class="btn go" type="button" id="c-go">Calcular coincidencias</button></div>
+      <div id="c-out" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="panel-rain" hidden aria-label="Alternativas si llueve">
+    <h2 class="ph">Si llueve: planes de interior por día</h2>
+    <p class="rmsg" style="font-size:14px;margin:0 0 12px">Para cada día de tu viaje, sitios cubiertos que están abiertos ese día, con su horario y precio. Lo cerrado ese día no aparece como opción. Los horarios de bares, tiendas y Mary King's son de Google Maps (18/12) y los de castillo, Holyroodhouse, museos y Borough Market, de sus webs oficiales.</p>
+    <div class="tips" style="margin:0 0 14px">
+      <div><h3>Edimburgo con lluvia</h3><p>Las calles de la ciudad vieja son de adoquín y resbalan. Los museos grandes (Museo Nacional de Escocia y Galería Nacional de Escocia) son gratis y están cerca de la Royal Mile.</p></div>
+      <div><h3>Londres con lluvia</h3><p>Metro y autobuses funcionan con tarjeta contactless, salvo el día 25. Con 8 personas, repartid la visita en dos sitios cercanos para no andar bajo la lluvia.</p></div>
+    </div>
+    <div id="rain-days"></div>
+  </section>
+
+  <section id="panel-mine" hidden aria-label="Nuestros hallazgos">
+    <h2 class="ph">Nuestros hallazgos</h2>
+    <p class="rmsg" style="font-size:14px;margin:0 0 12px">Apunta aquí los sitios que vayáis encontrando. Solo hace falta el nombre. Cuando tengáis varios, pulsa "Copiar para Claude", pega el texto en el chat y Claude busca su dirección, horarios, precio y si abre en Navidad, y los añade a la guía con todos sus datos.</p>
+    <form id="mine-form" class="rform" autocomplete="off">
+      <label>Nombre del sitio<input type="text" id="m-name" maxlength="80" required placeholder="Por ejemplo: Bar con terraza en Calton Hill"></label>
+      <label>Ciudad<select id="m-city"><option value="Edimburgo">Edimburgo</option><option value="Londres">Londres</option><option value="">No lo sé</option></select></label>
+      <label>Tipo<select id="m-type"><option value="">Sin decidir</option><option value="Comer o beber">Comer o beber</option><option value="Visita o monumento">Visita o monumento</option><option value="Paseo o mirador">Paseo o mirador</option><option value="Tienda">Tienda</option><option value="Otro">Otro</option></select></label>
+      <label>Quién lo encontró<input type="text" id="m-who" maxlength="40" placeholder="Opcional"></label>
+      <label style="grid-column:1/-1">Nota<input type="text" id="m-note" maxlength="200" placeholder="Opcional: dónde lo visteis, por qué os gusta, enlace…"></label>
+      <button class="btn go" type="submit">Añadir a la lista</button>
+    </form>
+    <div id="mine-list" class="grid"></div>
+    <div id="mine-tools" hidden>
+      <div class="ractions" style="margin-top:14px"><button class="btn go" type="button" id="mine-copy">Copiar para Claude</button><button class="btn" type="button" id="mine-clear">Vaciar la lista</button></div>
+      <p class="rmsg" id="mine-msg" style="font-size:13px"></p>
+      <textarea id="mine-text" readonly rows="6" hidden style="width:100%;font:500 14px var(--body);padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></textarea>
+    </div>
+    <p class="empty" style="font-size:13px;margin-top:12px">La lista se guarda solo en este móvil o navegador. Si varios apuntáis sitios, que cada uno copie la suya y la pegue en el chat.</p>
+  </section>
+
+  <section id="panel-info" hidden aria-label="Antes de viajar">
+    <h2 class="ph">Antes de salir</h2>
+    <div class="tips">
+      <div><h3>ETA británico</h3><p>Cada viajero necesita su autorización electrónica para entrar al Reino Unido. Cuesta £20 y se pide en la app oficial UK ETA o en gov.uk/eta. No uses webs intermediarias: no dan una respuesta más rápida.</p></div>
+      <div><h3>Enchufes y batería</h3><p>El Reino Unido usa enchufes tipo G con 230 V. Los enchufes españoles no encajan, así que lleva adaptador para cada persona o un cargador múltiple.</p></div>
+      <div><h3>Luz y clima</h3><p>En diciembre hay unas 7 horas de luz, aproximadamente de 8:00 a 15:50. Hace frío y suele llover: capas, impermeable y calzado que aguante mojarse. Programa lo de exterior para el mediodía.</p></div>
+    </div>
+
+    <h2 class="ph">Tus fechas, día a día</h2>
+    <div class="tw"><table class="itab">
+      <thead><tr><th>Día</th><th>Qué está abierto y qué no</th></tr></thead>
+      <tbody>
+        <tr><td>Sáb 19 – lun 21 dic<br><small>Edimburgo</small></td><td>Castillo 9:30–17:00 (última entrada 16:00). Holyroodhouse abierto de 9:30 a 16:30 (última entrada 15:15). Mary King's Close: 9:30–19:30 el sábado y el domingo, 10:00–18:00 el lunes. Museo Nacional de Escocia y Galería Nacional de Escocia, 10:00–17:00.</td></tr>
+        <tr><td>Mar 22 dic<br><small>Edimburgo</small></td><td>Holyroodhouse abre este martes de forma excepcional (9:30–16:30, última entrada 15:15), aunque normalmente cierra martes y miércoles. Mary King's Close: 10:00–18:00. Castillo y museos abren como los días anteriores. Es la última noche: el vuelo sale temprano.</td></tr>
+        <tr><td>Mié 23 dic<br><small>vuelo y Londres</small></td><td>Por la tarde están abiertos Museo Británico (10:00–17:00), Tate, V&amp;A (10:00–17:45), Galería Nacional (10:00–18:00), San Pablo (última entrada 16:00), Sky Garden con reserva y Borough Market hasta las 18:00. El evento navideño de Camden termina hoy.</td></tr>
+        <tr><td>Jue 24 dic<br><small>Londres</small></td><td>Cerrados: Museo Británico, Tate, V&amp;A, Galería Nacional, Cutty Sark y Museo Marítimo de Greenwich. Borough Market abre de 8:00 a 15:00. Sky Garden cierra a las 18:00. El mercado navideño de Covent Garden sigue abierto.</td></tr>
+        <tr><td>Vie 25 dic<br><small>Londres</small></td><td>No funcionan metro, autobuses, Overground ni Elizabeth Line. Casi todo está cerrado, incluidos Sky Garden y Borough Market. Hay servicios religiosos gratis en San Pablo y en Westminster Abbey (no son visita turística).</td></tr>
+        <tr><td>Sáb 26 dic<br><small>Londres</small></td><td>Servicio reducido que empieza más tarde. Siguen cerrados museos grandes, Borough Market y Greenwich (Cutty Sark y Museo Marítimo). Sky Garden: los bares cierran a las 21:00 y los restaurantes abren. La pista de hielo de Greenwich abre.</td></tr>
+        <tr><td>Dom 27 dic<br><small>Londres</small></td><td>Vuelven a abrir Museo Británico, Tate, V&amp;A, Galería Nacional (10:00–19:00) y Greenwich (10:00–17:00). Borough Market sigue cerrado y San Pablo no tiene visita turística los domingos. El Observatorio Real está cerrado por reforma.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="rmsg" style="font-size:13px">Comprobado el 16/12/2026 en las webs oficiales. No he podido confirmar el calendario del 23 al 27 de diciembre de la Torre de Londres (su web solo publica hasta el 20), del Museo de Historia Natural ni de Westminster Abbey: míralo en sus webs antes de ir.</p>
+
+    <h2 class="ph">Navidad en Londres (24, 25 y 26)</h2>
+    <div class="tips">
+      <div><h3>Comer el 25</h3><p>Según Londonist, el día de Navidad de 2026 abren varios restaurantes de Chinatown: Golden Phoenix, Greedy Sheep, Héfaure, Mille Reves, Noodle &amp; Beer, Orient London y Bubblewrap. Confirma cada uno antes y reserva mesa para 8: sin reserva es difícil.</p></div>
+      <div><h3>Pubs abiertos</h3><p>Abren algunos pubs como The Flask, Founders Arms (Blackfriars, de 12:00 a 18:00), The Narrowboat, The Pilot (Greenwich), The Ship y Spread Eagle (Camden). Los pubs Nicholson's ofrecen comida de Navidad por unas £80 por adulto. Llama antes para confirmar y reservar.</p></div>
+      <div><h3>Qué hacer a pie</h3><p>Sin metro ni autobuses, planifica zona centro caminando: Westminster, South Bank, San Pablo por fuera y Covent Garden (el 24). El 25, en San Pablo y Westminster Abbey hay servicios gratis abiertos al público.</p></div>
+      <div><h3>Té de tarde</h3><p>The Ritz tiene turnos de afternoon tea el día de Navidad entre las 11:30 y las 21:00. Hay que reservar con mucha antelación.</p></div>
+    </div>
+
+    <h2 class="ph">Moverse</h2>
+    <div class="tips">
+      <div><h3>Vuelo Edimburgo–Londres (miércoles 23)</h3><p>Sale temprano por la mañana, así que ese día solo cuenta la tarde en Londres. Para 8 personas con maletas, lo más seguro es reservar un taxi grande o dos taxis la víspera. Si quieres usar el tranvía, comprueba su primer horario del 23 de diciembre en edinburghtrams.com antes de contar con él.</p></div>
+      <div><h3>Del aeropuerto de Edimburgo al centro</h3><p>El tranvía tarda unos 30 minutos. El billete sencillo de adulto entre aeropuerto y ciudad cuesta £4,00 según la web del tranvía.</p></div>
+      <div><h3>Pagar el transporte en Londres</h3><p>Metro y autobuses aceptan tarjeta contactless o móvil, sin comprar billete. Usa siempre la misma tarjeta o el mismo móvil en cada viaje, para que el cobro diario tenga tope.</p></div>
+    </div>
+
+    <h2 class="ph">Fuentes</h2>
+    <ul class="srcs">
+      <li><a href="https://www.gov.uk/eta" target="_blank" rel="noopener">gov.uk/eta</a></li>
+      <li><a href="https://www.edinburghcastle.scot/plan-your-visit/opening-times/" target="_blank" rel="noopener">Horarios del Castillo de Edimburgo</a></li>
+      <li><a href="https://www.rmg.co.uk/plan-your-visit/opening-times" target="_blank" rel="noopener">Cierres de Navidad de Greenwich</a></li>
+      <li><a href="https://www.stpauls.co.uk/whats-on" target="_blank" rel="noopener">Calendario de la Catedral de San Pablo</a></li>
+      <li><a href="https://tfl.gov.uk/status-updates/major-works-and-events/christmas-and-new-year-travel" target="_blank" rel="noopener">TfL en Navidad</a></li>
+      <li><a href="https://edinburghtrams.com/tickets/ticket-options" target="_blank" rel="noopener">Tarifas del tranvía de Edimburgo</a></li>
+      <li><a href="https://www.hrp.org.uk/tower-of-london/visit/opening-and-closing-times/" target="_blank" rel="noopener">Calendario de la Torre de Londres</a></li>
+    </ul>
+  </section>
+
+  <div id="print-plan"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <section class="list" id="listsec" aria-labelledby="lt">
+    <h2 id="lt">Nuestra lista</h2>
+    <div id="mylist"></div>
+    <button class="btn" id="copy" style="flex:none;margin-top:6px">Copiar lista</button>
+    <span id="copied" class="empty" style="margin-left:10px;font-size:14px"></span>
+    <p class="empty" style="font-size:13px;margin:10px 0 0">Tu lista se guarda solo en este navegador. Para comparar con la familia, copia la lista y envíala por el chat familiar.</p>
+  </section>
+
+  <div class="tips">
+    <div><h3>Edimburgo a pie</h3><p>La ciudad vieja es compacta pero tiene cuestas y adoquines. Calzado cómodo y capas: el tiempo cambia varias veces al día.</p></div>
+    <div><h3>Moverse por Londres</h3><p>El metro y los autobuses aceptan tarjeta contactless o móvil. No hace falta comprar billete, y el cobro diario tiene tope.</p></div>
+    <div><h3>De una ciudad a otra</h3><p>Vuelo Edimburgo–Londres el miércoles 23 por la mañana temprano. Ese día cuenta con el traslado al aeropuerto y con llegar al centro de Londres hacia el mediodía.</p></div>
+  </div>
+
+  <footer>Precios y horarios con enlace "Fuente" comprobados el 16/12/2026 en la web oficial; cambian por temporada y festivos. El resto, confírmalo antes de ir. La etiqueta "Lo recomiendan locales" marca lugares citados por vecinos en los foros r/Edinburgh y r/london, o en una guía escrita por una londinense. Los precios que citan los vecinos pueden haber cambiado. En la pestaña Comida, cada precio indica de dónde sale (carta, web oficial, vecino o estimado); los lugares sin dato quedan al final al ordenar por precio.</footer>
+</div>
+
+<script>
+const PLACES = [
+ // EDIMBURGO
+ {c:'edimburgo',id:'e-castle',n:'Castillo de Edimburgo',t:['historia'],q:'Edinburgh Castle',d:'La fortaleza sobre la roca volcánica que domina la ciudad. Joyas de la corona escocesas, la Piedra del Destino y vistas de 360 grados.',f:['Tiempo: 2-3 h','Entrada adulto: £23.50 online, £26 en taquilla','Horario: 9:30-17:00, última entrada 16:00 (hasta el 23 dic). 24 dic: cierra 16:00. Cerrado el 25 y 26 de diciembre'],tip:'Compra online con antelación. La mayoría de días hay visitas guiadas incluidas.',s:'https://www.edinburghcastle.scot/plan-your-visit/tickets/'},
+ {c:'edimburgo',id:'e-mile',n:'Royal Mile',t:['historia','paseos'],free:1,q:'Royal Mile Edinburgh',d:'La calle que baja del castillo al palacio de Holyroodhouse. Callejones (closes), tiendas, música callejera y la catedral de St Giles.',f:['Tiempo: 1-2 h sin entrar a nada','Entrada: gratis']},
+ {c:'edimburgo',id:'e-nms',n:'Museo Nacional de Escocia',t:['museos'],free:1,q:'National Museum of Scotland',d:'Desde la oveja Dolly hasta un T. rex y tecnología escocesa. Es de los museos más variados y apto para cualquier gusto.',f:['Tiempo: 2-3 h','Entrada: gratis','Horario: 10:00-17:00 todos los días'],tip:'Sube a la terraza del tejado para una vista de la ciudad.',s:'https://www.nms.ac.uk/national-museum-of-scotland'},
+ {c:'edimburgo',id:'e-arthur',n:"Arthur's Seat",t:['paseos','vistas'],free:1,q:"Arthur's Seat Edinburgh",d:'Un volcán extinto dentro de la ciudad. Es la mejor vista panorámica de Edimburgo y un paseo de ritmo medio.',f:['Tiempo: 2-3 h ida y vuelta','Entrada: gratis'],tip:'Con viento o lluvia el último tramo resbala. Si hay dudas, mejor Calton Hill.'},
+ {c:'edimburgo',id:'e-calton',n:'Calton Hill',t:['paseos','vistas'],free:1,q:'Calton Hill Edinburgh',d:'Colina con monumentos de aspecto griego y una de las mejores vistas al atardecer, con subida corta.',f:['Tiempo: 45 min-1 h','Entrada: gratis']},
+ {c:'edimburgo',id:'e-marykings',n:"The Real Mary King's Close",t:['historia'],q:"The Real Mary King's Close Edinburgh",d:'Calles del siglo XVII que quedaron enterradas bajo la Royal Mile, visitadas con guía en personaje.',f:['Tiempo: 1 h','Solo con visita guiada y reserva'],tip:'Reserva con días de margen, los turnos se llenan.'},
+ {c:'edimburgo',id:'e-holyrood',n:'Palacio de Holyroodhouse',t:['historia'],q:'Palace of Holyroodhouse',d:'Residencia oficial del monarca en Escocia. Salas de estado y las ruinas de la abadía junto al palacio.',f:['Tiempo: 1,5-2 h'],tip:'Comprueba antes si hay cierres por eventos oficiales.'},
+ {c:'edimburgo',id:'e-dean',n:'Dean Village y Water of Leith',t:['paseos'],free:1,q:'Dean Village Edinburgh',d:'Un barrio de molinos junto al río que parece un pueblo, a 15 minutos del centro. Buen paseo tranquilo.',f:['Tiempo: 1-1,5 h','Entrada: gratis']},
+ {c:'edimburgo',id:'e-gallery',n:'Galería Nacional de Escocia',t:['museos'],free:1,q:'Scottish National Gallery Edinburgh',d:'Pintura europea y escocesa en un edificio clásico junto a los jardines de Princes Street.',f:['Tiempo: 1-2 h','Entrada: gratis la colección permanente']},
+ {c:'edimburgo',id:'e-grass',n:'Grassmarket y Victoria Street',t:['comida','paseos'],free:1,q:'Grassmarket Edinburgh',d:'Plaza llena de pubs y restaurantes bajo el castillo, y la calle curva de colores que sale de ella. Buen sitio para comer o tomar algo.',f:['Tiempo: 1 h + comida'],tip:'Prueba el haggis con "neeps and tatties" y el postre cranachan.'},
+ {c:'edimburgo',id:'e-whisky',n:'The Scotch Whisky Experience',t:['comida','historia'],q:'The Scotch Whisky Experience Edinburgh',d:'Recorrido sobre cómo se hace el whisky y cata incluida, justo al lado del castillo.',f:['Tiempo: 1 h'],tip:'Quien no beba puede ir igual: hay opciones sin alcohol según el tour.'},
+ {c:'edimburgo',id:'e-sheep',n:'The Sheep Heid Inn',t:['comida'],q:'The Sheep Heid Inn Duddingston',d:'Pub de pueblo en Duddingston que presume de ser de los más antiguos de Escocia. Combina bien con bajar de Arthur\'s Seat.',f:['Tiempo: 1-1,5 h']},
+
+ // LONDRES
+ {c:'londres',id:'l-tower',n:'Torre de Londres',t:['historia'],q:'Tower of London',d:'La fortaleza real con las Joyas de la Corona, la Torre Blanca y las visitas de los Yeoman Warders (incluidas en la entrada).',f:['Tiempo: 3 h','Entrada adulto: £38.00 (£41.80 con donación)','Horario: 9:00-16:30, última entrada 15:00'],tip:'Llega a la apertura y haz la visita guiada antes de las 14:30.',s:'https://www.hrp.org.uk/tower-of-london/visit/tickets-and-prices/'},
+ {c:'londres',id:'l-bm',n:'Museo Británico',t:['museos','historia'],free:1,q:'British Museum London',d:'Piedra de Rosetta, momias egipcias y mármoles del Partenón. Hay para días enteros, mejor elegir salas.',f:['Tiempo: 2-3 h','Entrada: gratis','Horario: 10:00-17:00, viernes hasta 20:30'],tip:'Cerrado del 24 al 26 de diciembre.',s:'https://www.britishmuseum.org/visit'},
+ {c:'londres',id:'l-west',n:'Westminster y Big Ben',t:['paseos','historia'],free:1,q:'Westminster Big Ben London',d:'Parlamento, Big Ben y la abadía de Westminster en un solo paseo, con el puente de Westminster y el Támesis al lado.',f:['Tiempo: 1-1,5 h por fuera','Paseo: gratis'],tip:'Entrar a la abadía es de pago; por fuera ya merece la foto.'},
+ {c:'londres',id:'l-south',n:'Paseo por South Bank',t:['paseos'],free:1,q:'South Bank London',d:'Del London Eye al puente de Londres siguiendo el río, con artistas, librerías al aire libre y vistas a St Paul\'s.',f:['Tiempo: 2 h con paradas','Entrada: gratis']},
+ {c:'londres',id:'l-tate',n:'Tate Modern',t:['museos'],free:1,q:'Tate Modern London',d:'Arte moderno y contemporáneo en una antigua central eléctrica. Buenas vistas desde la terraza del edificio Blavatnik.',f:['Tiempo: 1,5-2 h','Entrada: gratis la colección']},
+ {c:'londres',id:'l-borough',n:'Borough Market',t:['comida'],q:'Borough Market London',d:'Mercado de comida a los pies del Shard. Ideal para comer cada uno lo que quiera sin ponerse de acuerdo.',f:['Tiempo: 1-1,5 h'],tip:'Mejor entre semana o a primera hora; el fin de semana se llena.'},
+ {c:'londres',id:'l-george',n:'The George Inn',t:['comida','historia'],q:'The George Inn Southwark London',d:'Posada histórica con galerías de madera, cerca del Borough Market. Un pub con historia de verdad.',f:['Tiempo: 1 h']},
+ {c:'londres',id:'l-nhm',n:'Museo de Historia Natural',t:['museos'],free:1,q:'Natural History Museum London',d:'Dinosaurios, ballena azul y minerales en un edificio espectacular. Funciona para cualquier edad.',f:['Tiempo: 2-3 h','Entrada: gratis la colección']},
+ {c:'londres',id:'l-stpauls',n:'Catedral de San Pablo',t:['historia','paseos','vistas'],q:'St Paul\'s Cathedral London',d:'La cúpula de Wren, con subida a la galería y vistas de la ciudad. Interior de pago.',f:['Tiempo: 1,5-2 h'],tip:'La subida tiene muchos escalones, ten esto en cuenta.'},
+ {c:'londres',id:'l-sky',n:'Sky Garden',t:['paseos','vistas'],free:1,q:'Sky Garden London',d:'Mirador acristalado en un rascacielos con jardín. Entrada gratuita pero con reserva previa.',f:['Tiempo: 1 h','Entrada: gratis con reserva'],tip:'Las plazas se reservan online con semanas de antelación y se agotan.'},
+ {c:'londres',id:'l-greenwich',n:'Greenwich',t:['historia','paseos'],q:'Greenwich Royal Observatory London',d:'El parque con vistas a Canary Wharf y el velero Cutty Sark. El Observatorio Real está cerrado por reforma. Se puede ir en barco por el Támesis.',f:['Tiempo: medio día']},
+ {c:'londres',id:'l-covent',n:'Covent Garden',t:['comida','paseos'],free:1,q:'Covent Garden London',d:'Plaza con artistas callejeros, tiendas y restaurantes. Buen sitio para una parada tranquila entre museos.',f:['Tiempo: 1-2 h']},
+ {c:'londres',id:'l-tea',n:'Afternoon tea',t:['comida'],q:'afternoon tea London',d:'La merienda inglesa con sándwiches, scones y té. Es un plan que suele gustar a todos.',f:['Tiempo: 1,5-2 h'],tip:'Reserva con antelación en cualquier salón de té de renombre.'},
+ {c:'londres',id:'l-notting',n:'Notting Hill y Portobello Road',t:['paseos','comida'],free:1,q:'Portobello Road Market London',d:'Casas de colores y mercado de antigüedades y comida, sobre todo animado los sábados.',f:['Tiempo: 1-2 h']},
+
+ // RECOMENDADOS POR LOCALES: EDIMBURGO
+ {c:'edimburgo',id:'e-coldtown',n:'Cold Town House',t:['comida','vistas'],loc:1,q:'Cold Town House, 4 Grassmarket, Edinburgh EH1 2JU',d:'Pizzería con terraza en la azotea sobre el Grassmarket. Los vecinos la recomiendan para los días de sol y avisan de que hay que reservar porque se llena.',f:['Dirección: 4 Grassmarket','Google: 4,4 sobre 5 con 3.580 opiniones'],tip:'En invierno confirma que la terraza abre ese día.',s:'https://coldtownhouse.co.uk/'},
+ {c:'edimburgo',id:'e-1820',n:'1820 Rooftop Bar',t:['comida','vistas'],loc:1,q:'1820 Rooftop Bar & Restaurant, 145 Princes St, Edinburgh EH2 4BL',d:'Terraza en lo alto del edificio de Johnnie Walker, en Princes Street, con vistas al castillo.',f:['Dirección: 145 Princes St','Google: 4,7 sobre 5 con 128 opiniones'],tip:'En invierno confirma que la terraza exterior está abierta.',s:'https://www.johnniewalker.com/en-gb/visit-us-princes-street/rooftop-bar-dining'},
+ {c:'edimburgo',id:'e-lochrin',n:'Lochrin Rooftop Bar',t:['comida','vistas'],q:'Lochrin Rooftop Bar, 2 Freer Gait, Edinburgh EH3 9FR',d:'Bar en una azotea de Fountainbridge con vistas al castillo y al horizonte de la ciudad, popular al atardecer.',f:['Dirección: 2 Freer Gait','Google: 4,8 sobre 5 con 61 opiniones'],s:'https://www.lochrinrooftop.com/'},
+ {c:'edimburgo',id:'e-chao',n:'Chaophraya',t:['comida','vistas'],loc:1,q:'Chaophraya Thai Restaurant, 33 Castle St, Edinburgh EH2 3DN',d:'Restaurante tailandés en la planta 4 con paredes de cristal y vistas al castillo. Un vecino dice que tiene las mejores vistas de la ciudad. No es de los más baratos.',f:['Dirección: 4th Floor, 33 Castle St','Google: 4,5 sobre 5 con 3.670 opiniones'],s:'https://chaophraya.co.uk/edinburgh/'},
+ {c:'edimburgo',id:'e-mosque',n:'The Mosque Kitchen',t:['comida','barato'],loc:1,q:'The Mosque Kitchen, 31-33 Nicolson Square, Edinburgh EH8 9BX',d:'Comedor informal y familiar de cocina del sur de Asia. Es el más votado por los vecinos en un hilo sobre comer barato. Se come con vajilla desechable.',f:['Dirección: 31-33 Nicolson Square','Google: 4,1 sobre 5 con 2.251 opiniones'],s:'https://www.mosquekitchen.com/'},
+ {c:'edimburgo',id:'e-nile',n:'Nile Valley Café',t:['comida','barato'],loc:1,q:'Nile Valley Cafe, 6 Chapel St, Edinburgh EH8 9AY',d:'Café de cocina de Oriente Medio y África, muy citado por los vecinos. Un comentario dice que un wrap sale por unas £5.',f:['Dirección: 6 Chapel St','Google: 4,7 sobre 5 con 867 opiniones']},
+ {c:'edimburgo',id:'e-chezjules',n:'Chez Jules',t:['comida','barato'],loc:1,q:'Chez Jules, 109 Hanover St, Edinburgh EH2 1DJ',d:'Bistró francés en el centro con menú de mediodía a precio cerrado. Los vecinos recomiendan esa oferta.',f:['Dirección: 109 Hanover St','Google: 4,4 sobre 5 con 3.695 opiniones'],s:'http://www.chezjulesbistro.com/'},
+ {c:'edimburgo',id:'e-bariuma',n:'Bariuma Ramen',t:['comida','barato'],loc:1,q:'Bariuma Ramen, 41 Cockburn St, Edinburgh EH1 1BS',d:'Ramen a precio razonable en Cockburn Street, entre la Royal Mile y la estación Waverley.',f:['Dirección: 41 Cockburn St','Google: 4,7 sobre 5 con 748 opiniones'],s:'https://www.bariuma.asia/en/area/detail/?id=87'},
+ {c:'edimburgo',id:'e-banhmi',n:'Bánh Mì Brothers',t:['comida','barato'],loc:1,q:'Bánh Mì Brothers, 141 West Port, Edinburgh EH3 9DP',d:'Bocadillos vietnamitas a pocos pasos del Grassmarket. Un vecino los cita por unas £6.50 la pieza.',f:['Dirección: 141 West Port','Google: 4,9 sobre 5 con 245 opiniones']},
+ {c:'edimburgo',id:'e-dunbars',n:'Dunbar\'s Close Garden',t:['paseos'],free:1,loc:1,q:'Dunbar\'s Close Garden, Canongate, Edinburgh',d:'Jardín escondido en un callejón de la Canongate, en la Royal Mile. Un vecino lo cita como joya poco conocida del centro.',f:['Tiempo: 20-30 min','Entrada: gratis'],tip:'Comprueba que abre en invierno antes de ir.'},
+ {c:'edimburgo',id:'e-rosslyn',n:'Capilla de Rosslyn',t:['historia'],loc:1,q:'Rosslyn Chapel, Roslin',d:'Capilla del siglo XV en Roslin, famosa por El código Da Vinci. Los vecinos la recomiendan como escapada fuera de la ciudad.',f:['Tiempo: medio día','Cómo llegar: autobús 37 desde Princes St, unos 40 min según un vecino'],tip:'Reserva y consulta horarios en su web oficial.',s:'https://www.rosslynchapel.com/'},
+
+ // RECOMENDADOS POR LOCALES: LONDRES
+ {c:'londres',id:'l-newchange',n:'Terraza de One New Change',t:['paseos','vistas'],free:1,q:'Roof Terrace One New Change, London EC4M 9AF',d:'Terraza pública en lo alto de un centro comercial, con vistas a la cúpula de San Pablo.',f:['Tiempo: 30 min','Entrada: gratis'],tip:'En el mismo edificio está el bar Madison.',s:'https://onenewchange.com/roof-terrace-one-new-change',sl:'página oficial'},
+ {c:'londres',id:'l-madison',n:'Madison',t:['comida','vistas'],q:'Madison, One New Change, London EC4M 9AF',d:'Bar y restaurante de tapas en la sexta planta de One New Change, con terraza y vistas a San Pablo.',f:['Dirección: One New Change, EC4M 9AF','Google: 4,5 sobre 5 con 13.750 opiniones'],s:'http://www.madisonlondon.net/'},
+ {c:'londres',id:'l-aviary',n:'Aviary',t:['comida','vistas'],q:'Aviary, 22-25 Finsbury Square, London EC2A 1DX',d:'Restaurante y bar de cócteles en la azotea de Finsbury Square. Una guía menciona iglús de invierno en la terraza.',f:['Dirección: Royal London House, 22-25 Finsbury Square','Google: 4,3 sobre 5 con 3.409 opiniones'],tip:'Reserva con antelación, sobre todo en fin de semana.',s:'http://www.aviarylondon.com/'},
+ {c:'londres',id:'l-oxo',n:'Mirador de la Torre OXO',t:['paseos','vistas'],free:1,q:'Oxo Tower Wharf, Barge House St, London SE1 9PH',d:'Galería pública en lo alto de la torre, con vistas al Támesis. Un viajero la recomienda como alternativa a Sky Garden.',f:['Tiempo: 30 min','Entrada: gratis'],tip:'Confirma el horario en su web antes de ir.',s:'https://coinstreet.org/oxo-tower-wharf',sl:'página oficial'},
+ {c:'londres',id:'l-primrose',n:'Primrose Hill',t:['paseos','vistas'],free:1,loc:1,q:'Primrose Hill, London',d:'Colina con una de las mejores vistas gratuitas del horizonte de Londres, sobre todo al atardecer.',f:['Tiempo: 1 h','Entrada: gratis'],tip:'Sube con luz: en diciembre anochece hacia las 16:00.'},
+ {c:'londres',id:'l-pizzaunion',n:'Pizza Union Spitalfields',t:['comida','barato'],loc:1,q:'Pizza Union Spitalfields, 25 Sandy\'s Row, London E1 7HW',d:'Canteen de pizzas finas con mesas comunes, buena para ir en grupo o con familia. Un vecino la recomienda por el ambiente y las pizzas.',f:['Dirección: 25 Sandy\'s Row','Google: 4,6 sobre 5 con 7.199 opiniones'],tip:'Combina con Brick Lane y Spitalfields.',s:'https://www.pizzaunion.com/location/spitalfields-pizza-restaurant/'},
+ {c:'londres',id:'l-maries',n:'Marie\'s Thai Café',t:['comida','barato'],loc:1,q:'Maries Thai Cafe, 90 Lower Marsh, London SE1 7AB',d:'Café inglés de desayunos por el día y cocina tailandesa por la noche, cerca de Waterloo y South Bank. Se puede llevar la bebida (BYOB). Un vecino cita platos por menos de £8.',f:['Dirección: 90 Lower Marsh, Waterloo','Google: 4,4 sobre 5 con 1.313 opiniones'],s:'https://mariescafe.has.restaurant/'},
+ {c:'londres',id:'l-marugame',n:'Marugame Udon (Oxford Circus)',t:['comida','barato'],loc:1,q:'Marugame Udon Oxford Circus, 1-4 Argyll St, London W1F 7TA',d:'Cadena de udon junto a Oxford Circus. Un vecino dice que se puede comer ramen y katsu por menos de £10.',f:['Dirección: 1-4 Argyll St','Google: 4,5 sobre 5 con 2.583 opiniones'],s:'https://marugame.co.uk/'},
+ {c:'londres',id:'l-chinatown',n:'Panaderías de Chinatown',t:['comida','barato'],loc:1,q:'Chinatown, Gerrard Street, London',d:'Las panaderías de Chinatown son el consejo más votado en un hilo de vecinos sobre comida barata en el centro. Un comentario cita bollos por menos de £2.80, aunque puede haber cambiado.',f:['Tiempo: 30 min','Zona: Gerrard St y alrededores, en Soho']},
+ {c:'londres',id:'l-leather',n:'Leather Lane Market',t:['comida','barato'],loc:1,q:'Leather Lane Market, London',d:'Mercado de puestos de comida a mediodía. Los vecinos recomiendan buscar los puestos de almuerzo, con comidas de £6-7 según un comentario.',f:['Tiempo: 45 min','Horario: entre semana, a mediodía'],tip:'Confirma días y horario antes de ir.'},
+ {c:'londres',id:'l-ng',n:'Galería Nacional',t:['museos'],free:1,loc:1,q:'The National Gallery, Trafalgar Square, London',d:'Pintura europea de los siglos XIII a XX frente a Trafalgar Square.',f:['Tiempo: 1,5-2 h','Entrada: gratis la colección']},
+ {c:'londres',id:'l-vam',n:'Victoria and Albert Museum',t:['museos'],free:1,loc:1,q:'Victoria and Albert Museum, London',d:'Museo de artes decorativas y diseño, a pocos minutos a pie del Museo de Historia Natural.',f:['Tiempo: 2 h','Entrada: gratis la colección'],tip:'Combínalo con el Museo de Historia Natural.'},
+ {c:'londres',id:'l-brick',n:'Brick Lane y Spitalfields',t:['paseos','comida'],free:1,loc:1,q:'Brick Lane Market, London',d:'Calle con arte urbano y comida del mundo, junto al mercado cubierto de Spitalfields.',f:['Tiempo: 1,5-2 h','Entrada: gratis']},
+ {c:'londres',id:'l-camden',n:'Camden Market',t:['comida','paseos'],free:1,loc:1,q:'Camden Market, London',d:'Mercado con puestos de comida de todo el mundo y tiendas alternativas.',f:['Tiempo: 2 h','Entrada: gratis']},
+ {c:'londres',id:'l-leake',n:'Leake Street Arches',t:['paseos'],free:1,loc:1,q:'Leake Street Arches, London',d:'Túnel de graffiti junto a Waterloo. Una guía local lo describe como gratuito y abierto al público las 24 horas.',f:['Tiempo: 20-30 min','Entrada: gratis'],tip:'Está al lado de Marie\'s Thai Café y cerca de South Bank.'},
+
+ // TCG
+ {c:'tcg',z:'edimburgo',id:'t-pokecards',n:'Pokecards',t:['tienda','pokemon'],q:'Pokecards, 5 Raeburn Pl, Edinburgh EH4 1HU',d:'Tienda especializada en Pokémon TCG en el barrio de Stockbridge. Tiene 4,8 sobre 5 en Google con 130 opiniones.',f:['Dirección: 5 Raeburn Pl, Stockbridge'],s:'https://www.pokecards.co.uk/'},
+ {c:'tcg',z:'edimburgo',id:'t-trainers',n:'Trainers Mile',t:['tienda'],q:'Trainers Mile, 5 Orwell Pl, Dalry Rd, Edinburgh EH11 2AD',d:'Tienda de cartas coleccionables en Dalry Road. Tiene 5,0 sobre 5 en Google con 103 opiniones.',f:['Dirección: 5 Orwell Pl, Dalry Rd'],s:'https://trainersmile.com/'},
+ {c:'tcg',z:'edimburgo',id:'t-nk',n:'NK Collectibles',t:['tienda'],q:'NK Collectibles, 84 S Clerk St, Edinburgh EH8 9PT',d:'Tienda de cartas coleccionables al sur del centro. Tiene 4,8 sobre 5 en Google con 83 opiniones.',f:['Dirección: 84 S Clerk St'],s:'https://nkcollectibles.com/'},
+ {c:'tcg',z:'edimburgo',id:'t-mox',n:'Mox in the Hole',t:['tienda','juego'],q:'Mox in the Hole, 18-20 Lochrin Buildings, Edinburgh EH3 9ND',d:'Tienda y local de juego centrado en TCG: Magic, Flesh and Blood, Pokémon TCG y Star Wars Unlimited, además de juegos de mesa.',f:['Dirección: 18-20 Lochrin Buildings'],s:'http://www.moxinthehole.co.uk/'},
+ {c:'tcg',z:'edimburgo',id:'t-blacklion',n:'Black Lion Games',t:['tienda','juego'],q:'Black Lion Games, 90 Buccleuch St, Edinburgh EH8 9NH',d:'Tienda de juegos en Buccleuch St, con 4,6 sobre 5 en Google y 354 opiniones.',f:['Dirección: 90 Buccleuch St'],tip:'Confirma por teléfono (0131 667 2128) que tienen el stock de cartas que buscas.'},
+ {c:'tcg',z:'edimburgo',id:'t-thistle',n:'Thistle Tavern',t:['juego'],q:'Thistle Tavern, 79 Shandwick Pl, Edinburgh EH2 4SD',d:'Bar con torneos de TCG, entre ellos Pokémon y Magic. Los torneos anunciados tienen entrada de pago, de £7.50 a £8.50.',f:['Dirección: 79 Shandwick Pl'],tip:'Mira su calendario: cada torneo tiene día y hora fijos.',s:'https://thistletavern.com/'},
+
+ {c:'tcg',z:'londres',id:'t-brotherhood',n:'The Brotherhood Games',t:['tienda','pokemon'],q:'The Brotherhood Games Pokémon and Yu-Gi-Oh Store, 148 St James\'s Rd, London SE1 5BW',d:'Tienda especializada en Pokémon y Yu-Gi-Oh!. Tiene 4,8 sobre 5 en Google con unas 700 opiniones.',f:['Dirección: 148 St James\'s Rd, Bermondsey'],s:'https://www.thebrotherhoodgames.co.uk/'},
+ {c:'tcg',z:'londres',id:'t-brotherhoodcafe',n:'The Brotherhood Games Café',t:['juego','tienda'],q:'The Brotherhood Games Cafe, 210-212 Southwark Park Rd, London SE16 3RW',d:'Café con tienda de cartas y club de juegos de mesa, de la misma marca que la tienda anterior.',f:['Dirección: 210-212 Southwark Park Rd'],s:'https://www.thebrotherhoodgames.co.uk/'},
+ {c:'tcg',z:'londres',id:'t-forbidden',n:'Forbidden Planet Megastore',t:['tienda'],q:'Forbidden Planet London Megastore, 179 Shaftesbury Ave, London WC2H 8JR',d:'Megatienda de cómics, figuras y cultura friki en el centro, también clasificada como tienda de cartas. Tiene 4,6 sobre 5 en Google con más de 21.000 opiniones.',f:['Dirección: 179 Shaftesbury Ave'],tip:'Cae de camino entre Covent Garden y el Museo Británico.',s:'https://forbiddenplanet.com/'},
+ {c:'tcg',z:'londres',id:'t-cardcop',n:'Card Cop',t:['tienda'],q:'Card Cop, 12 Dirty Ln, London SE1 9PA',d:'Tienda de cartas coleccionables a pie de Borough Market. Tiene pocas opiniones (13), así que confirma antes de ir.',f:['Dirección: 12 Dirty Ln, Southwark']},
+ {c:'tcg',z:'londres',id:'t-mythic',n:'Mythic Goblin',t:['juego','tienda'],q:'Mythic Goblin, Arch 89 Tiverton St, London SE1 6FX',d:'Tienda y local de juego de cartas y juegos de mesa. Tiene 4,6 sobre 5 en Google con 169 opiniones.',f:['Dirección: Arch 89, Tiverton St'],s:'https://mythicgoblin.com/'},
+ {c:'tcg',z:'londres',id:'t-ichibang',n:'Ichibang TCG',t:['tienda'],q:'ICHIBANG TCG, 198-200 Earls Court Rd, London SW5 9QF',d:'Tienda de cartas en un sótano de Earl\'s Court Road. Tiene 5,0 sobre 5 en Google con 25 opiniones.',f:['Dirección: sótano, 198-200 Earls Court Rd'],s:'http://www.ichibang.co.uk/'},
+ {c:'tcg',z:'londres',id:'t-vending',n:'Singles and Things',t:['pokemon'],q:'Singles and Things Pokemon TCG Vending Machine, 8a Hogarth Rd, London SW5 0PT',d:'Máquina expendedora de Pokémon TCG en Earl\'s Court, abierta todos los días. Tiene pocas opiniones (7).',f:['Dirección: 8a Hogarth Rd, Earl\'s Court'],tip:'Está a 2 minutos de Ichibang TCG, se combinan en una sola parada.'},
+ {c:'tcg',z:'londres',id:'t-science',n:'Pokémon x ESA Shop (Science Museum)',t:['pokemon'],q:'Science Museum London',d:'Tienda Pokémon dentro del Science Museum, en la planta entresuelo, con más de 150 productos entre peluches y coleccionables.',f:['Ubicación: Science Museum, South Kensington'],tip:'Confirma en su web que la tienda sigue abierta antes de ir.',s:'https://www.sciencemuseum.org.uk/see-and-do/pokemon-ESA-shop',sl:'página oficial'}
+];
+const CITY_NOTE = {
+  edimburgo:'Horarios y precios con enlace "Fuente" están comprobados en diciembre de 2026. Los horarios de bares y restaurantes son según Google Maps (consultado el 18/12) y cubren tus días en la ciudad (19 al 22). Cada tarjeta indica qué abre o cierra del 19 al 23. Reserva los planes con turno (Mary King\'s Close, castillo) con antelación.',
+  londres:'Muchos museos grandes son gratis, así que el presupuesto va sobre todo a la Torre de Londres, miradores y comidas. Los horarios de bares y restaurantes son según Google Maps, consultados el 18/12, y llegan solo hasta el 24 de diciembre: del 25 al 27 muchos locales cierran, así que confírmalos. Cada tarjeta indica qué abre o cierra del 23 al 27. Mira Info para la guía de Navidad.'
+};
+CITY_NOTE.comida='Todos los lugares de comida y bebida de las dos ciudades, para filtrar por zona y precio. Los £ son una referencia: £ hasta unas £10 por persona, ££ entre £10 y £25, £££ más de £25. Cada precio indica de dónde sale; los marcados como "estimado" no están comprobados. Horarios según Google Maps, consultados el 18/12, hasta el 24 de diciembre. En Londres, del 25 al 27 muchos locales cierran: confírmalos antes.';
+CITY_NOTE.tcg='Horarios según Google Maps, consultados el 18/12: cubren tus días en Edimburgo (19 al 22) y en Londres el 23 y el 24. Del 25 al 27 no hay datos: llama o mira su web antes de ir. En Londres aún no hay un Pokémon Center físico: Pokémon anunció una tienda para 2029.';
+const FOOD={
+ 'e-grass':{a:'Old Town',also:1,pt:'Es una plaza con muchos pubs y restaurantes; cada local tiene sus precios.'},
+ 'e-whisky':{a:'Old Town',also:1,pt:'La visita y la cata se pagan aparte. Confirma el precio en su web antes de ir.'},
+ 'e-sheep':{a:'Duddingston',pr:2,pt:'Chuletón £33,95 y solomillo £35,95; menú infantil desde £5,95.',pq:'según la carta'},
+ 'e-coldtown':{a:'Old Town',pr:2,pt:'Pizzas y bar de pisos. La carta es un PDF y no pude comprobar los precios.',pq:'estimado'},
+ 'e-1820':{a:'New Town',pr:3,pt:'Terraza de un whisky bar en Princes Street. No pude ver los precios de la carta.',pq:'estimado'},
+ 'e-lochrin':{a:'Oeste (Fountainbridge)',pt:'No encontré precios publicados.'},
+ 'e-chao':{a:'New Town',pr:3,pm:21,pt:'Para compartir £15,95; arroz y fideos £20,95 a £21,95; pinta £6,50.',pq:'según la carta'},
+ 'e-mosque':{a:'Southside',pr:1,pm:9,pt:'Curry con arroz £7,50 a £9,50.',pq:'según la carta'},
+ 'e-nile':{a:'Southside',pr:1,pm:5,pt:'Wrap de unas £5.',pq:'según un vecino'},
+ 'e-chezjules':{a:'New Town',pr:2,pm:13,pt:'Menú de 2 platos £12,90 y de 3 platos £15,90 (oferta de almuerzo).',pq:'web oficial'},
+ 'e-bariuma':{a:'Old Town',pr:2,pt:'No encontré precios publicados; las reseñas lo sitúan en gama media.',pq:'estimado'},
+ 'e-banhmi':{a:'Oeste (West Port)',pr:1,pm:6.5,pt:'Unos £6,50 el bocadillo.',pq:'según un vecino'},
+ 'l-borough':{a:'Southwark y South Bank',also:1,pt:'Cada puesto fija sus precios; un vecino cree que los de comida callejera son caros.',pq:'según un vecino'},
+ 'l-george':{a:'Southwark y South Bank',also:1,pr:2,pt:'Cócteles £12,50 a £13,00; copa de vino £6,30 a £12,70.',pq:'según la carta de bebidas'},
+ 'l-covent':{a:'West End',also:1,pt:'Muchos locales distintos; sin precios únicos.'},
+ 'l-tea':{a:'Varias zonas',pr:3,pm:40,pt:'Desde unas £40 por persona; los de hoteles de lujo llegan a £58 o más.',pq:'guías de viaje'},
+ 'l-notting':{a:'Notting Hill',also:1,pt:'Mercado con puestos variados; sin precios únicos.'},
+ 'l-madison':{a:'City',pr:3,pt:'No encontré precios de carta; es un bar de terraza en un centro comercial.',pq:'estimado'},
+ 'l-aviary':{a:'City',pt:'No encontré precios publicados.'},
+ 'l-pizzaunion':{a:'Spitalfields y Brick Lane',pr:1,pm:6,pt:'Pizzas desde £3,95; la margarita £5,95; las más caras unas £8,95.',pq:'según la carta'},
+ 'l-maries':{a:'Southwark y South Bank',pr:1,pm:8,pt:'Platos principales por menos de £8.',pq:'según un vecino'},
+ 'l-marugame':{a:'West End',pr:1,pm:10,pt:'Ramen o katsu por menos de £10.',pq:'según un vecino'},
+ 'l-chinatown':{a:'West End',pr:1,pm:3,pt:'Bollería salada por menos de £2,80 (dato antiguo).',pq:'según un vecino'},
+ 'l-leather':{a:'Holborn',pr:1,pm:7,pt:'Almuerzo entre £6 y £7.',pq:'según un vecino'},
+ 'l-brick':{a:'Spitalfields y Brick Lane',also:1,pt:'Muchos puestos; sin precios únicos.'},
+ 'l-camden':{a:'Camden',also:1,pt:'Muchos puestos; sin precios únicos.'}
+};
+const HUBS={
+ edimburgo:[{id:'h-waverley',n:'Estación Waverley',q:'Edinburgh Waverley Station',ll:[55.9520,-3.1896]},{id:'h-haymarket',n:'Estación Haymarket',q:'Haymarket Station Edinburgh',ll:[55.9459,-3.2184]}],
+ londres:[{id:'h-kx',n:"King's Cross y St Pancras",q:"King's Cross St Pancras Station London",ll:[51.5309,-0.1233]},{id:'h-euston',n:'Estación Euston',q:'Euston Station London',ll:[51.5282,-0.1337]},{id:'h-pad',n:'Estación Paddington',q:'Paddington Station London',ll:[51.5154,-0.1755]},{id:'h-vic',n:'Estación Victoria',q:'Victoria Station London',ll:[51.4952,-0.1441]},{id:'h-wat',n:'Estación Waterloo',q:'Waterloo Station London',ll:[51.5031,-0.1132]},{id:'h-lb',n:'Estación London Bridge',q:'London Bridge Station',ll:[51.5050,-0.0864]},{id:'h-lst',n:'Estación Liverpool Street',q:'Liverpool Street Station London',ll:[51.5178,-0.0823]},{id:'h-oc',n:'Oxford Circus',q:'Oxford Circus London',ll:[51.5152,-0.1415]}]
+};
+const NAMES = {edimburgo:'Edimburgo',londres:'Londres',tcg:'Tcg',comida:'Comida'};
+const LABEL = {historia:'Historia',museos:'Museos',paseos:'Paseos y vistas',comida:'Comida y pubs',vistas:'Terrazas y vistas',barato:'Económico',tienda:'Tienda',juego:'Juego y torneos',pokemon:'Pokémon'};
+const ORDER=['edimburgo','londres','tcg'];
+const ICON={historia:'🏰',museos:'🏛️',paseos:'🚶',comida:'🍽️',vistas:'🌆',barato:'💷',tienda:'🛍️',juego:'🎲',pokemon:'⚡'};
+Object.keys(ICON).forEach(k=>{ if(LABEL[k]) LABEL[k]=ICON[k]+' '+LABEL[k]; });
+const isFood=p=>!!FOOD[p.id];
+const pname=p=>p.c==='tcg'?p.n+' ('+NAMES[p.z]+')':p.n;
+let city='edimburgo', filter='todos', zone='todos', fzone='todos', favs=new Set();
+try{ favs=new Set(JSON.parse(localStorage.getItem('guia-favs')||'[]')); }catch(e){}
+function saveFavs(){ try{ localStorage.setItem('guia-favs',JSON.stringify([...favs])); }catch(e){} }
+const $=id=>document.getElementById(id);
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function mapUrl(p){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.q); }
+const prOf=p=>(FOOD[p.id]&&FOOD[p.id].pr)||0;
+function foodVisible(p){
+  const f=FOOD[p.id]; if(!f) return false;
+  if(fzone!=='todos'&&p.c!==fzone) return false;
+  const a=$('f-area').value; if(a!=='todos'&&f.a!==a) return false;
+  const pr=$('f-price').value; if(pr!=='todos'&&String(prOf(p))!==pr) return false;
+  if($('f-view').checked&&!p.t.includes('vistas')) return false;
+  return true;
+}
+function foodCmp(a,b){
+  const m=$('f-sort').value;
+  if(m==='nombre') return a.n.localeCompare(b.n,'es');
+  const ka=prOf(a)||(m==='caro'?-1:9), kb=prOf(b)||(m==='caro'?-1:9);
+  if(ka!==kb) return m==='caro'?kb-ka:ka-kb;
+  const pa=FOOD[a.id].pm||(m==='caro'?-1:999), pb=FOOD[b.id].pm||(m==='caro'?-1:999);
+  if(pa!==pb) return m==='caro'?pb-pa:pa-pb;
+  return a.n.localeCompare(b.n,'es');
+}
+function buildAreas(){
+  const sel=$('f-area'), cur=sel.value;
+  const areas=[...new Set(PLACES.filter(p=>isFood(p)&&(fzone==='todos'||p.c===fzone)).map(p=>FOOD[p.id].a))].sort((a,b)=>a.localeCompare(b,'es'));
+  sel.innerHTML='<option value="todos">Todas las zonas</option>'+areas.map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join('');
+  sel.value=areas.includes(cur)?cur:'todos';
+}
+function priceTag(p){ const r=prOf(p); return r?'<span class="tag price" title="Referencia por persona">'+'£'.repeat(r)+'</span>':'<span class="tag nodata">Sin dato de precio</span>'; }
+function visible(p){
+  const qv=norm($('q').value.trim());
+  if(qv&&!norm(p.n+' '+p.d+' '+(p.tip||'')+' '+(FOOD[p.id]?FOOD[p.id].a:'')).includes(qv)) return false;
+  if(city==='tcg') return p.c==='tcg' && (zone==='todos'||p.z===zone);
+  if(city==='comida') return foodVisible(p);
+  if(p.c!==city) return false;
+  if(isFood(p)&&!FOOD[p.id].also) return false;
+  if(filter==='todos') return true;
+  if(filter==='gratis') return !!p.free;
+  return p.t.includes(filter);
+}
+function render(){
+  document.documentElement.dataset.city=city;
+  const isPanel=city==='plan'||city==='info'||city==='mine'||city==='rain';
+  $('panel-plan').hidden=city!=='plan'; $('panel-info').hidden=city!=='info'; $('panel-mine').hidden=city!=='mine'; $('panel-rain').hidden=city!=='rain';
+  ['filters','filters-tcg','filters-food','note','tools','mapbox','route','grid','listsec'].forEach(id=>{ if(isPanel) $(id).hidden=true; });
+  if(isPanel){ if(city==='plan') renderPlan(); if(city==='mine') renderMine(); if(city==='rain') renderRain(); renderList(); return; }
+  ['note','tools','mapbox','route','grid','listsec'].forEach(id=>{ $(id).hidden=false; });
+  $('note').textContent=CITY_NOTE[city];
+  if(city==='comida') buildAreas();
+  const list=PLACES.filter(visible);
+  if(city==='comida') list.sort(foodCmp);
+  $('filters').hidden=city==='tcg'||city==='comida';
+  $('filters-tcg').hidden=city!=='tcg';
+  $('filters-food').hidden=city!=='comida';
+  $('count').textContent=$('count2').textContent=$('count3').textContent=list.length+' lugares';
+  $('grid').classList.toggle('compact',$('compact').checked);
+  $('grid').innerHTML=list.map(p=>{
+    const on=favs.has(p.id);
+    const fd=city==='comida'&&FOOD[p.id];
+    const tags=(p.z?'<span class="tag">'+NAMES[p.z]+'</span>':'')+(fd?'<span class="tag">'+NAMES[p.c]+'</span><span class="tag">'+esc(fd.a)+'</span>'+priceTag(p):'')+p.t.map(x=>'<span class="tag">'+LABEL[x]+'</span>').join('')+(p.free?'<span class="tag free">Gratis</span>':'')+(p.loc?'<span class="tag loc">Lo recomiendan locales</span>':'');
+    return '<article class="card"><h3>'+esc(p.n)+'</h3><div class="tags">'+tags+'</div><p>'+esc(p.d)+'</p>'
+      +(fd?'<p class="pt"><b>Precio:</b> '+esc(fd.pt)+(fd.pq?' <small>('+esc(fd.pq)+')</small>':'')+'</p>':'')
+      +(DATES[p.id]?'<p class="pt"><b>Del 19 al 27 de dic:</b> '+esc(DATES[p.id])+'</p>':(HRS[p.id]?'<p class="pt"><b>Horario en tus días:</b> '+esc(hrsLine(p))+'</p>':''))
+      +'<ul class="facts">'+p.f.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+      +(p.tip?'<div class="tip">'+esc(p.tip)+'</div>':'')
+      +(p.s?'<div class="src">'+(p.c==='tcg'&&!p.sl?'Web':'Fuente')+': <a href="'+p.s+'" target="_blank" rel="noopener">'+(p.sl||(p.c==='tcg'?'de la tienda':'web oficial'))+'</a></div>':'')
+      +'<div class="row"><a class="btn" href="'+mapUrl(p)+'" target="_blank" rel="noopener">Ver en mapa</a>'
+      +'<button class="btn fav" data-id="'+p.id+'" aria-pressed="'+on+'">'+(on?'Me gusta ✓':'Me gusta')+'</button>'+addSel(p)+'</div></article>';
+  }).join('');
+  renderList();
+  syncRoute();
+  if($('mapbox').open) renderMap(list);
+}
+function renderList(){
+  const out=ORDER.map(c=>{
+    const items=PLACES.filter(p=>p.c===c&&favs.has(p.id));
+    return items.length?'<h3 style="margin:14px 0 0;font:600 18px var(--display)">'+NAMES[c]+'</h3><ul>'+items.map(p=>'<li>'+esc(pname(p))+'</li>').join('')+'</ul>':'';
+  }).join('');
+  $('mylist').innerHTML=out||'<p class="empty">Aún no has marcado ningún lugar. Pulsa "Me gusta" en los que te interesen.</p>';
+}
+const SECN={edimburgo:'Explorar · Edimburgo',londres:'Explorar · Londres',tcg:'Explorar · Tcg',comida:'Explorar · Comida y pubs',plan:'Plan por días',info:'Antes de viajar',mine:'Nuestros hallazgos',rain:'Si llueve'};
+const drawer=$('drawer'), scrim=$('scrim'), menuBtn=$('menu-btn');
+let lastFocus=null;
+function openNav(){ lastFocus=document.activeElement; drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); scrim.hidden=false; requestAnimationFrame(()=>scrim.classList.add('on')); document.body.classList.add('nav-open'); menuBtn.setAttribute('aria-expanded','true'); const sel=drawer.querySelector('.tab[aria-selected="true"]')||$('drawer-x'); sel.focus(); }
+function closeNav(back){ drawer.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); scrim.classList.remove('on'); document.body.classList.remove('nav-open'); menuBtn.setAttribute('aria-expanded','false'); setTimeout(()=>{ if(!drawer.classList.contains('open')) scrim.hidden=true; },260); if(back!==false&&lastFocus&&lastFocus.focus) lastFocus.focus(); }
+menuBtn.addEventListener('click',openNav);
+$('drawer-x').addEventListener('click',()=>closeNav());
+scrim.addEventListener('click',()=>closeNav());
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&drawer.classList.contains('open')) closeNav(); });
+$('nav-explore').addEventListener('click',()=>{ const sub=$('nav-sub'), c=sub.classList.toggle('closed'); $('nav-explore').setAttribute('aria-expanded',String(!c)); });
+document.querySelectorAll('.drawer .tab').forEach(b=>b.addEventListener('click',()=>{
+  $('crumb-sec').textContent=SECN[b.dataset.city]||'';
+  closeNav(false); menuBtn.focus(); window.scrollTo({top:0,behavior:'smooth'});
+}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  city=b.dataset.city;
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t===b));
+  render();
+}));
+document.querySelectorAll('#filters .chip').forEach(b=>b.addEventListener('click',()=>{
+  filter=b.dataset.f;
+  document.querySelectorAll('#filters .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));
+  render();
+}));
+document.querySelectorAll('#filters-food .chip').forEach(b=>b.addEventListener('click',()=>{
+  fzone=b.dataset.fz;
+  document.querySelectorAll('#filters-food .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));
+  render();
+}));
+['f-area','f-price','f-sort','f-view'].forEach(id=>$(id).addEventListener('change',render));
+document.querySelectorAll('#filters-tcg .chip').forEach(b=>b.addEventListener('click',()=>{
+  zone=b.dataset.z;
+  document.querySelectorAll('#filters-tcg .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));
+  render();
+}));
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('.fav'); if(!b) return;
+  const id=b.dataset.id;
+  favs.has(id)?favs.delete(id):favs.add(id);
+  saveFavs(); render();
+  const again=document.querySelector('.fav[data-id="'+id+'"]'); if(again) again.focus();
+});
+$('copy').addEventListener('click',async()=>{
+  const txt=ORDER.map(c=>{
+    const items=PLACES.filter(p=>p.c===c&&favs.has(p.id));
+    return items.length?NAMES[c]+':\n'+items.map(p=>'- '+pname(p)).join('\n'):'';
+  }).filter(Boolean).join('\n\n');
+  try{ await navigator.clipboard.writeText(txt||'Sin lugares marcados'); $('copied').textContent='Copiado'; }
+  catch(e){ $('copied').textContent='No se pudo copiar. Selecciona la lista y cópiala a mano.'; }
+});
+/* ---------- Recorridos ---------- */
+const COORDS={
+ 'e-castle':[55.9486,-3.1999],'e-mile':[55.9503,-3.1900],'e-nms':[55.9470,-3.1899],'e-arthur':[55.9441,-3.1618],
+ 'e-calton':[55.9553,-3.1829],'e-marykings':[55.9503,-3.1903],'e-holyrood':[55.9526,-3.1722],'e-dean':[55.9529,-3.2176],
+ 'e-coldtown':[55.9474,-3.1978],'e-1820':[55.9505,-3.2077],'e-lochrin':[55.9427,-3.2107],'e-chao':[55.9523,-3.2029],
+ 'e-mosque':[55.9458,-3.1851],'e-nile':[55.9447,-3.1860],'e-chezjules':[55.9547,-3.1976],'e-bariuma':[55.9507,-3.1896],
+ 'e-banhmi':[55.9461,-3.2014],'e-dunbars':[55.9516,-3.1805],
+ 'l-newchange':[51.5139,-0.0955],'l-madison':[51.5139,-0.0955],'l-aviary':[51.5218,-0.0856],'l-oxo':[51.5085,-0.1083],
+ 'l-primrose':[51.5390,-0.1608],'l-pizzaunion':[51.5177,-0.0773],'l-maries':[51.5015,-0.1115],'l-marugame':[51.5142,-0.1403],
+ 'l-chinatown':[51.5118,-0.1318],'l-leather':[51.5200,-0.1100],'l-ng':[51.5089,-0.1283],'l-vam':[51.4966,-0.1722],
+ 'l-brick':[51.5205,-0.0735],'l-camden':[51.5415,-0.1465],'l-leake':[51.5011,-0.1137],
+ 'e-gallery':[55.9507,-3.1960],'e-grass':[55.9475,-3.1960],'e-whisky':[55.9487,-3.1969],'e-sheep':[55.9420,-3.1531],
+ 'l-tower':[51.5081,-0.0759],'l-bm':[51.5194,-0.1270],'l-west':[51.5007,-0.1246],'l-south':[51.5055,-0.1160],
+ 'l-tate':[51.5076,-0.0994],'l-borough':[51.5055,-0.0910],'l-george':[51.5042,-0.0900],'l-nhm':[51.4967,-0.1764],
+ 'l-stpauls':[51.5138,-0.0984],'l-sky':[51.5113,-0.0836],'l-greenwich':[51.4769,-0.0005],'l-covent':[51.5120,-0.1226],
+ 'l-notting':[51.5152,-0.2054],
+ 't-pokecards':[55.9588,-3.2104],'t-trainers':[55.9434,-3.2195],'t-nk':[55.9396,-3.1800],'t-mox':[55.9420,-3.2043],
+ 't-blacklion':[55.9418,-3.1839],'t-thistle':[55.9492,-3.2101],
+ 't-brotherhood':[51.4919,-0.0654],'t-brotherhoodcafe':[51.4920,-0.0642],'t-forbidden':[51.5151,-0.1273],
+ 't-cardcop':[51.5057,-0.0920],'t-mythic':[51.4971,-0.0986],'t-ichibang':[51.4927,-0.1941],'t-vending':[51.4927,-0.1926],
+ 't-science':[51.4978,-0.1745]
+};
+const RTYPES={normal:['historia','museos','paseos','comida','vistas','barato'],tcg:['tienda','juego','pokemon'],comida:['vistas','barato']};
+Object.values(HUBS).flat().forEach(h=>{COORDS[h.id]=h.ll;});
+const hubById=id=>Object.values(HUBS).flat().find(h=>h.id===id);
+let routeKey='', lastPath=null;
+const zoneTab=()=>city==='tcg'||city==='comida';
+function routeCity(){ return city==='tcg'?zone:city==='comida'?fzone:city; }
+function inRoute(p){ return city==='tcg' ? (p.c==='tcg'&&p.z===zone) : city==='comida' ? (isFood(p)&&p.c===fzone) : p.c===city; }
+function dist(a,b){ // km por calle, aproximado desde la línea recta
+  const [la1,lo1]=COORDS[a.id],[la2,lo2]=COORDS[b.id],R=6371,r=Math.PI/180;
+  const h=Math.sin((la2-la1)*r/2)**2+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h))*1.3;
+}
+function fmtKm(k){ const m=Math.max(1,Math.round(k*20))*50; return m<1000?m+' m':k.toFixed(1).replace('.',',')+' km'; }
+function fmtMin(k){ const m=Math.max(1,Math.round(k*12.5)); return m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min':m+' min'; }
+function syncRoute(){
+  const rc=routeCity(), key=city+'|'+rc; if(key===routeKey) return; routeKey=key; lastPath=null;
+  const tcgAll=zoneTab()&&rc==='todos', what=city==='comida'?'de comida':'de tiendas';
+  $('route-sum').textContent=tcgAll?'Crear recorrido '+what:'Crear recorrido '+(city==='tcg'?'por las tiendas de ':city==='comida'?'de comida en ':'por ')+NAMES[rc];
+  const types=RTYPES[city==='tcg'?'tcg':city==='comida'?'comida':'normal'];
+  $('r-type').innerHTML='<option value="todos">Todos los tipos</option>'+types.map(t=>'<option value="'+t+'">'+LABEL[t]+'</option>').join('');
+  const pts=tcgAll?[]:PLACES.filter(p=>inRoute(p)&&COORDS[p.id]);
+  const hubs=HUBS[rc]||[];
+  $('r-start').innerHTML='<option value="auto">La ruta más compacta</option>'
+    +(hubs.length?'<optgroup label="Salir desde una estación o zona">'+hubs.map(h=>'<option value="'+h.id+'">Salgo de: '+esc(h.n)+'</option>').join('')+'</optgroup>':'')
+    +(pts.length?'<optgroup label="Empezar en un lugar de la guía">'+pts.map(p=>'<option value="'+p.id+'">Empezar en: '+esc(p.n)+'</option>').join('')+'</optgroup>':'');
+  $('r-go').disabled=tcgAll;
+  $('r-out').innerHTML=tcgAll?'<p class="rmsg">Elige Edimburgo o Londres en el filtro de arriba para crear un recorrido '+what+'.</p>':'';
+}
+function dirUrl(path,mode){
+  const q=p=>encodeURIComponent(p.q);
+  let u='https://www.google.com/maps/dir/?api=1&origin='+q(path[0])+'&destination='+q(path[path.length-1])+'&travelmode='+mode;
+  const w=path.slice(1,-1); if(w.length) u+='&waypoints='+w.map(q).join('%7C');
+  return u;
+}
+function buildPath(pool,s,k){
+  const path=[s], rest=pool.filter(p=>p!==s);
+  while(path.length<k&&rest.length){
+    const last=path[path.length-1]; let bi=0,bd=Infinity;
+    rest.forEach((p,i)=>{const d=dist(last,p); if(d<bd){bd=d;bi=i;}});
+    path.push(rest.splice(bi,1)[0]);
+  }
+  return path;
+}
+function pathKm(path){ let t=0; for(let i=1;i<path.length;i++) t+=dist(path[i-1],path[i]); return t; }
+function genRoute(){
+  let pool=PLACES.filter(p=>inRoute(p)&&COORDS[p.id]);
+  const t=$('r-type').value, sid=$('r-start').value, n=+$('r-n').value, out=$('r-out');
+  if(t!=='todos') pool=pool.filter(p=>p.t.includes(t));
+  if($('r-fav').checked) pool=pool.filter(p=>favs.has(p.id));
+  const hub=sid.startsWith('h-')?Object.assign({hub:1},hubById(sid)):null;
+  const start=sid==='auto'||hub?null:PLACES.find(p=>p.id===sid);
+  if(start&&!pool.includes(start)) pool=[start,...pool];
+  $('route').open=true;
+  if(pool.length<(hub?1:2)){
+    out.innerHTML='<p class="rmsg">No hay suficientes lugares con estos filtros'+($('r-fav').checked?'. Marca más favoritos con "Me gusta" o desactiva "Solo mis favoritos".':'. Prueba con otro tipo.')+'</p>';
+    lastPath=null; return;
+  }
+  const k=Math.min(n,pool.length);
+  let path;
+  if(hub) path=buildPath(pool,hub,k+1);
+  else if(start) path=buildPath(pool,start,k);
+  else { let bt=Infinity; pool.forEach(s=>{const p=buildPath(pool,s,k), d=pathKm(p); if(d<bt){bt=d;path=p;}}); }
+  lastPath=path;
+  const km=pathKm(path);
+  const items=path.map((p,i)=>{
+    let leg='';
+    if(p.hub) return '<li class="origin"><span class="stop">Salida: '+esc(p.n)+'</span> <span class="hint">· <a href="'+mapUrl(p)+'" target="_blank" rel="noopener">mapa</a></span></li>';
+    if(i>0){
+      const d=dist(path[i-1],p);
+      leg='<span class="leg">'+fmtKm(d)+' · unos '+fmtMin(d)+' a pie · <a href="'+dirUrl([path[i-1],p],'transit')+'" target="_blank" rel="noopener">en transporte</a>'+(d>2.5?' · tramo largo, mejor en transporte':'')+'</span>';
+    }
+    const hint=(p.f||[]).find(x=>x.startsWith('Tiempo'));
+    return '<li>'+leg+'<span class="stop">'+esc(pname(p))+'</span> <span class="hint">'+(hint?'· '+esc(hint):'')+' · <a href="'+mapUrl(p)+'" target="_blank" rel="noopener">mapa</a></span></li>';
+  }).join('');
+  const short=k<n?' Solo hay '+k+' lugares con estos filtros.':'';
+  out.innerHTML='<p class="rsum"><b>'+k+' paradas</b> · unos '+fmtKm(km)+' entre paradas · unos '+fmtMin(km)+' caminando, sin contar las visitas.'+short+'</p>'
+    +'<ol class="rlist">'+items+'</ol>'
+    +'<div class="ractions"><a class="btn" href="'+dirUrl(path,'walking')+'" target="_blank" rel="noopener">Abrir en Google Maps (a pie)</a>'
+    +'<button class="btn" type="button" id="r-copy">Copiar recorrido</button><span id="r-copied" class="empty" style="align-self:center;font-size:14px"></span></div>'
+    +dayAddHtml()+'<p class="rmsg" style="margin-top:10px;font-size:13px">Las distancias son estimaciones a partir de la ubicación de cada lugar. Google Maps calcula la ruta real.</p>';
+}
+$('r-go').addEventListener('click',genRoute);
+$('r-out').addEventListener('click',async e=>{
+  if(e.target.id!=='r-copy'||!lastPath) return;
+  let nn=0;
+  const txt=NAMES[routeCity()]+' - recorrido:\n'+lastPath.map(p=>p.hub?'Salida: '+p.n:(++nn)+'. '+pname(p)).join('\n')+'\n\n'+dirUrl(lastPath,'walking');
+  try{ await navigator.clipboard.writeText(txt); $('r-copied').textContent='Copiado'; }
+  catch(err){ $('r-copied').textContent='No se pudo copiar.'; }
+});
+
+/* ---------- Plan del viaje ---------- */
+const TRIPKEY='guia-trip', CHKKEY='guia-checks', CMPKEY='guia-cmp', NAMEKEY='guia-name';
+let trip={start:'2026-12-19',nE:4,nL:5,people:8,days:[]}, checks={}, curDay=0, cmpText='', myName='', toastT=null;
+try{ const t=JSON.parse(localStorage.getItem(TRIPKEY)||'null'); if(t&&typeof t==='object') trip=Object.assign(trip,t); }catch(e){}
+try{ checks=JSON.parse(localStorage.getItem(CHKKEY)||'{}')||{}; }catch(e){}
+try{ cmpText=localStorage.getItem(CMPKEY)||''; myName=localStorage.getItem(NAMEKEY)||''; }catch(e){}
+const store=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+const saveTrip=()=>store(TRIPKEY,JSON.stringify(trip));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const byId=id=>PLACES.find(p=>p.id===id);
+const cityOf=p=>p.c==='tcg'?p.z:p.c;
+const nDays=()=>trip.nE+trip.nL;
+const dayCity=i=>i<trip.nE?'edimburgo':'londres';
+function dayDate(i){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(trip.start)||[0,2026,12,19]; return new Date(Date.UTC(+m[1],+m[2]-1,+m[3]+i)); }
+function isoMD(i){ const d=dayDate(i); return String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); }
+function dayLabel(i,short){
+  const s=dayDate(i).toLocaleDateString('es-ES',{weekday:short?'short':'long',day:'numeric',month:short?'short':'long',timeZone:'UTC'});
+  return 'Día '+(i+1)+' · '+s;
+}
+function fixDays(){
+  const n=nDays(); trip.days=(Array.isArray(trip.days)?trip.days:[]).slice(0,n);
+  while(trip.days.length<n) trip.days.push([]);
+  trip.days=trip.days.map((d,i)=>(d||[]).filter(id=>{ const p=byId(id); return p&&cityOf(p)===dayCity(i); }));
+  if(curDay>=n) curDay=Math.max(0,n-1);
+}
+const fmtGBP=v=>Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',');
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2400);
+}
+
+/* Cierres y precios comprobados el 16/12/2026 en las webs oficiales */
+/* Horarios por día (18/12/2026): bares, tiendas y Mary King's de Google Maps; castillo, Holyroodhouse, museos y Borough de sus webs oficiales. Google solo da hasta el 24. */
+const HRS={"e-coldtown": {"12-19": "11:00–01:00", "12-20": "11:00–24:00", "12-21": "11:00–24:00", "12-22": "11:00–24:00", "12-23": "11:00–24:00", "12-24": "11:00–24:00"}, "e-1820": {"12-19": "11:00–24:00", "12-20": "11:00–22:00", "12-21": "11:00–22:00", "12-22": "11:00–22:00", "12-23": "11:00–22:00", "12-24": "09:00–18:00"}, "e-lochrin": {"12-19": "16:00–24:00", "12-20": "17:00–23:00", "12-21": "17:00–23:00", "12-22": "17:00–23:00", "12-23": "17:00–23:00", "12-24": "17:00–23:00"}, "e-chao": {"12-19": "12:00–23:00", "12-20": "12:00–23:00", "12-21": "12:00–23:00", "12-22": "12:00–23:00", "12-23": "12:00–23:00", "12-24": "12:00–23:00"}, "e-mosque": {"12-19": "11:30–22:00", "12-20": "11:30–22:00", "12-21": "11:30–22:00", "12-22": "11:30–22:00", "12-23": "11:30–22:00", "12-24": "11:30–22:00"}, "e-nile": {"12-19": "10:00–21:30", "12-20": "10:00–21:30", "12-21": "10:00–21:30", "12-22": "10:00–21:30", "12-23": "10:00–21:30", "12-24": "10:00–21:30"}, "e-chezjules": {"12-19": "12:00–23:00", "12-20": "12:00–22:00", "12-21": "12:00–22:00", "12-22": "12:00–22:00", "12-23": "12:00–22:00", "12-24": "12:00–22:00"}, "e-bariuma": {"12-19": "12:00–21:30", "12-20": "12:00–21:30", "12-21": "12:00–21:30", "12-22": "12:00–21:30", "12-23": "12:00–21:30", "12-24": "12:00–21:30"}, "e-banhmi": {"12-19": "cerrado", "12-20": "cerrado", "12-21": "11:30–16:00", "12-22": "11:30–16:00", "12-23": "cerrado", "12-24": "cerrado"}, "t-pokecards": {"12-19": "10:00–18:00", "12-20": "10:00–18:00", "12-21": "cerrado", "12-22": "10:00–18:00", "12-23": "10:00–18:00", "12-24": "10:00–15:00"}, "t-trainers": {"12-19": "10:00–17:00", "12-20": "10:00–17:00", "12-21": "10:00–17:00", "12-22": "10:00–17:00", "12-23": "10:00–17:00", "12-24": "10:00–17:00"}, "t-nk": {"12-19": "10:00–19:00", "12-20": "10:00–19:00", "12-21": "10:00–19:00", "12-22": "10:00–19:00", "12-23": "10:00–19:00", "12-24": "10:00–19:00"}, "t-mox": {"12-19": "11:00–22:00", "12-20": "11:00–18:00", "12-21": "11:00–22:00", "12-22": "11:00–22:00", "12-23": "11:00–22:00", "12-24": "11:00–22:00"}, "t-blacklion": {"12-19": "10:00–18:00", "12-20": "11:00–17:00", "12-21": "10:00–18:00", "12-22": "10:00–18:00", "12-23": "10:00–18:00", "12-24": "10:00–18:00"}, "t-thistle": {"12-19": "12:00–22:00", "12-20": "12:00–22:00", "12-21": "12:00–23:00", "12-22": "12:00–23:00", "12-23": "12:00–23:00", "12-24": "12:00–23:00"}, "e-sheep": {"12-19": "11:30–23:00", "12-20": "11:30–23:00", "12-21": "12:00–23:00", "12-22": "12:00–23:00", "12-23": "12:00–23:00", "12-24": "11:00–23:00"}, "e-whisky": {"12-19": "10:00–20:00", "12-20": "10:00–20:00", "12-21": "10:00–20:00", "12-22": "10:00–20:00", "12-23": "10:00–20:00", "12-24": "10:00–20:00"}, "e-marykings": {"12-19": "09:30–19:30", "12-20": "09:30–19:30", "12-21": "10:00–18:00", "12-22": "10:00–18:00", "12-23": "10:00–18:00", "12-24": "10:00–16:30"}, "e-holyrood": {"12-19": "9:30–16:30", "12-20": "9:30–16:30", "12-21": "9:30–16:30", "12-22": "9:30–16:30", "12-23": "cerrado", "12-24": "cerrado", "12-25": "cerrado", "12-26": "cerrado"}, "e-gallery": {"12-19": "10:00–17:00", "12-20": "10:00–17:00", "12-21": "10:00–17:00", "12-22": "10:00–17:00"}, "l-newchange": {"12-19": "06:00–24:00", "12-20": "06:00–24:00", "12-21": "06:00–24:00", "12-22": "06:00–24:00", "12-23": "06:00–24:00", "12-24": "06:00–24:00"}, "l-madison": {"12-19": "12:00–01:00", "12-20": "12:00–22:00", "12-21": "12:00–24:00", "12-22": "12:00–24:00", "12-23": "12:00–24:00", "12-24": "12:00–24:00"}, "l-aviary": {"12-19": "07:00–24:00", "12-20": "07:00–24:00", "12-21": "06:30–24:00", "12-22": "06:30–24:00", "12-23": "06:30–24:00", "12-24": "06:30–24:00"}, "l-pizzaunion": {"12-19": "11:00–23:00", "12-20": "11:00–23:00", "12-21": "11:00–23:00", "12-22": "11:00–23:00", "12-23": "11:00–23:00", "12-24": "cerrado"}, "l-maries": {"12-19": "11:00–15:00 y 17:00–22:30", "12-20": "cerrado", "12-21": "cerrado", "12-22": "cerrado", "12-23": "cerrado", "12-24": "cerrado"}, "l-marugame": {"12-19": "11:00–23:00", "12-20": "11:00–22:00", "12-21": "11:00–22:30", "12-22": "11:00–22:30", "12-23": "11:00–23:00", "12-24": "11:00–23:00"}, "l-george": {"12-19": "11:00–24:00", "12-20": "11:00–23:00", "12-21": "11:00–23:00", "12-22": "11:00–23:00", "12-23": "11:00–23:00", "12-24": "11:00–21:00"}, "t-brotherhood": {"12-19": "12:00–17:00", "12-20": "cerrado", "12-21": "12:00–20:00", "12-22": "12:00–20:00", "12-23": "12:00–20:00", "12-24": "12:00–16:00"}, "t-brotherhoodcafe": {"12-19": "11:00–17:00", "12-20": "12:00–16:00", "12-21": "13:00–20:00", "12-22": "11:00–20:00", "12-23": "11:00–20:00", "12-24": "12:00–16:00"}, "t-forbidden": {"12-19": "10:00–19:00", "12-20": "12:00–18:00", "12-21": "10:00–19:00", "12-22": "10:00–19:00", "12-23": "10:00–19:00", "12-24": "10:00–19:00"}, "t-cardcop": {"12-19": "11:00–20:00", "12-20": "12:00–18:00", "12-21": "11:00–20:00", "12-22": "11:00–20:00", "12-23": "11:00–20:00", "12-24": "11:00–16:00"}, "t-mythic": {"12-19": "12:00–23:00", "12-20": "12:00–21:00", "12-21": "17:00–23:00", "12-22": "17:00–23:00", "12-23": "13:00–23:00", "12-24": "13:00–23:00"}, "t-ichibang": {"12-19": "12:00–22:00", "12-20": "12:00–21:00", "12-21": "12:00–21:00", "12-22": "12:00–21:00", "12-23": "12:00–21:00", "12-24": "12:00–21:00"}, "t-vending": {"12-19": "09:00–20:00", "12-20": "09:00–20:00", "12-21": "09:00–20:00", "12-22": "09:00–20:00", "12-23": "09:00–20:00", "12-24": "09:00–20:00"}, "l-nhm": {"12-19": "10:00–17:50", "12-20": "10:00–17:50", "12-21": "10:00–17:50", "12-22": "10:00–17:50", "12-23": "10:00–17:50", "12-24": "10:00–17:50"}, "l-tower": {"12-19": "09:00–16:30", "12-20": "10:00–16:30", "12-21": "10:00–16:30", "12-22": "09:00–16:30", "12-23": "09:00–16:30", "12-24": "09:00–16:30"}, "t-science": {"12-19": "10:00–18:00", "12-20": "10:00–18:00", "12-21": "10:00–18:00", "12-22": "10:00–18:00", "12-23": "10:00–18:00", "12-24": "10:00–18:00"}, "e-castle": {"12-19": "9:30–17:00", "12-20": "9:30–17:00", "12-21": "9:30–17:00", "12-22": "9:30–17:00"}, "e-nms": {"12-19": "10:00–17:00", "12-20": "10:00–17:00", "12-21": "10:00–17:00", "12-22": "10:00–17:00"}, "l-bm": {"12-23": "10:00–17:00", "12-24": "cerrado", "12-25": "cerrado", "12-26": "cerrado", "12-27": "10:00–17:00"}, "l-tate": {"12-23": "10:00–18:00", "12-24": "cerrado", "12-25": "cerrado", "12-26": "cerrado", "12-27": "10:00–18:00"}, "l-vam": {"12-23": "10:00–17:45", "12-24": "cerrado", "12-25": "cerrado", "12-26": "cerrado", "12-27": "10:00–17:45"}, "l-ng": {"12-23": "10:00–18:00", "12-24": "cerrado", "12-25": "cerrado", "12-26": "cerrado", "12-27": "10:00–19:00"}, "l-stpauls": {"12-23": "8:30–16:00 (última entrada)", "12-27": "cerrado"}, "l-borough": {"12-23": "hasta 18:00", "12-24": "8:00–15:00", "12-25": "cerrado", "12-26": "cerrado", "12-27": "cerrado"}, "l-greenwich": {"12-23": "10:00–17:00 (Cutty Sark y Museo Marítimo)", "12-24": "cerrado", "12-25": "cerrado", "12-26": "cerrado", "12-27": "10:00–17:00 (Cutty Sark y Museo Marítimo)"}, "l-sky": {"12-24": "cierra a las 18:00", "12-25": "cerrado"}};
+const CLOSE={
+  'e-castle':{'12-24':'El castillo cierra a las 16:00 el 24 de diciembre (última entrada 15:00).','12-25':1,'12-26':1},
+  'e-holyrood':{'12-23':1,'12-24':1,'12-25':1,'12-26':1},
+  'e-marykings':{'12-24':'Mary King\'s Close abre el 24 de diciembre de 10:00 a 16:30.'},
+  'l-bm':{'12-24':1,'12-25':1,'12-26':1},
+  'l-tate':{'12-24':1,'12-25':1,'12-26':1},
+  'l-vam':{'12-24':1,'12-25':1,'12-26':1},
+  'l-ng':{'12-24':1,'12-25':1,'12-26':1},
+  'l-borough':{'12-23':'Borough Market abre hasta las 18:00.','12-24':'Borough Market abre solo de 8:00 a 15:00.','12-25':1,'12-26':1,'12-27':1},
+  'l-sky':{'12-24':'Sky Garden cierra a las 18:00 el 24 de diciembre.','12-25':1,'12-26':'El 26 los bares de Sky Garden cierran a las 21:00; los restaurantes abren.'},
+  'l-stpauls':{'12-24':'Horario de visita del 24 al 26 sin confirmar: míralo en stpauls.co.uk.','12-25':'El 25 hay servicios religiosos gratis; la visita turística no está confirmada.','12-26':'Horario de visita del 26 sin confirmar: míralo en stpauls.co.uk.','12-27':1},
+  'l-greenwich':{'12-24':'Cutty Sark y el Museo Marítimo están cerrados del 24 al 26. La pista de hielo abre.','12-25':'Cutty Sark y el Museo Marítimo están cerrados el 25.','12-26':'Cutty Sark y el Museo Marítimo están cerrados el 26. La pista de hielo abre.'},
+  'l-tower':{'12-24':'Google Maps da el 24 de 9:00 a 16:30; su web oficial no lo confirma, míralo en hrp.org.uk.','12-25':'Calendario de Navidad de la Torre sin publicar: confírmalo en hrp.org.uk.','12-26':'Calendario de Navidad de la Torre sin publicar: confírmalo en hrp.org.uk.','12-27':'Calendario de la Torre del 27 sin publicar: confírmalo en hrp.org.uk.'},
+  'l-nhm':{'12-24':'Google Maps da el 24 de 10:00 a 17:50; el museo no lo confirma, míralo en nhm.ac.uk.','12-25':'Cierre de Navidad del Museo de Historia Natural sin confirmar: míralo en nhm.ac.uk.','12-26':'Cierre de Navidad del Museo de Historia Natural sin confirmar: míralo en nhm.ac.uk.'},
+  'l-camden':{'12-24':'El evento navideño de Camden terminó el 23; confirma qué puestos abren.','12-25':1,'12-26':'El evento navideño de Camden terminó el 23; confirma qué puestos abren.','12-27':'El evento navideño de Camden terminó el 23; confirma qué puestos abren.'}
+};
+// Horarios del viaje por lugar (19 al 27 de diciembre), mostrados en la tarjeta
+const DATES={
+  'e-castle':'Sáb 19 a mar 22: 9:30–17:00, última entrada 16:00.',
+  'e-holyrood':'Sáb 19, dom 20, lun 21 y, solo este diciembre, mar 22: 9:30–16:30 (última entrada 15:15). Cerrado del 23 al 26.',
+  'e-nms':'Sáb 19 a mar 22: 10:00–17:00.',
+  'e-gallery':'Sáb 19 a mar 22: 10:00–17:00.',
+  'e-marykings':'Sáb 19 y dom 20: 9:30–19:30. Lun 21 y mar 22: 10:00–18:00. Visita por turnos: reserva. Los domingos cuesta más.',
+  'e-whisky':'Abierto de 10:00 a 20:00 todos los días. Christmas Tasting Tales: sáb 19 y dom 20 a las 15:30.',
+  'l-tower':'Mié 23 y jue 24: 9:00–16:30 según Google Maps. Su web oficial no publica el calendario del 23 al 27: confírmalo en hrp.org.uk antes de comprar.',
+  'l-bm':'Mié 23: 10:00–17:00. Cerrado del jue 24 al sáb 26. Dom 27: abre.',
+  'l-tate':'Mié 23: abierto. Cerrado del 24 al 26. Dom 27: abre.',
+  'l-vam':'Mié 23: 10:00–17:45. Cerrado del 24 al 26. Dom 27: abre.',
+  'l-ng':'Mié 23: 10:00–18:00. Cerrado del 24 al 26. Dom 27: 10:00–19:00.',
+  'l-borough':'Mié 23: hasta 18:00. Jue 24: 8:00–15:00. Cerrado 25, 26 y 27.',
+  'l-sky':'Con reserva. Mié 23 y dom 27 normal; jue 24 cierra a las 18:00; vie 25 cerrado; sáb 26 los bares cierran a las 21:00.',
+  'l-stpauls':'Mié 23: desde las 8:30, última entrada 16:00. Dom 27: sin visita turística. Del 24 al 26 sin confirmar; el 25 hay servicios gratis.',
+  'l-greenwich':'Cutty Sark y Museo Marítimo: abiertos 10:00–17:00 el 23 y el 27, cerrados del 24 al 26. Observatorio cerrado por reforma. Pista de hielo abierta el 24 y el 26.',
+  'l-covent':'Mercado navideño abierto hasta el 2 de enero. Nieve cada hora de 12:00 a 21:00.',
+  'l-camden':'El evento navideño termina el 23 de dic. Confirma qué puestos abren después.',
+  'l-nhm':'Mié 23 y jue 24: 10:00–17:50 según Google Maps. El cierre de Navidad no está confirmado: míralo en nhm.ac.uk.',
+  'l-west':'Horario de Westminster Abbey en Navidad sin confirmar. El 25 hay servicios gratis.'
+};
+const isClosed=(id,md)=>!!((CLOSE[id]&&CLOSE[id][md]===1)||(HRS[id]&&HRS[id][md]==='cerrado'));
+const isDoubt=(id,md)=>{ const c=CLOSE[id]&&CLOSE[id][md]; return typeof c==='string'&&/sin (confirmar|publicar)/.test(c); };
+const ENTRY={
+  'e-castle':[23.5,'entrada online, web oficial'],
+  'e-marykings':[25,'entrada Essential, web oficial'],
+  'e-holyrood':[22,'entrada anticipada de Navidad, web oficial'],
+  'l-tower':[38,'entrada estándar, web oficial'],
+  'l-stpauls':[27,'entrada adulto, web oficial']
+};
+function costOf(p){
+  if(ENTRY[p.id]) return {v:ENTRY[p.id][0],n:ENTRY[p.id][1]};
+  const f=FOOD[p.id]; if(f&&f.pm) return {v:f.pm,n:'comida, '+(f.pq||'estimado')};
+  if(p.free) return {v:0,n:'gratis'};
+  return null;
+}
+function dayWarns(i){
+  const md=isoMD(i), w=[], ids=trip.days[i]||[];
+  if(md==='12-24') w.push('Nochebuena: muchos sitios cierran antes de lo normal.');
+  if(md==='12-25') w.push('Navidad: en Londres no funcionan metro, autobuses, Overground ni Elizabeth Line. Casi todo está cerrado. Mira Info para saber qué abre.');
+  if(md==='12-26') w.push('26 de diciembre: Londres funciona con servicio reducido y empieza más tarde.');
+  if(md==='12-27') w.push('Domingo: Borough Market cerrado y San Pablo sin visita turística.');
+  if(trip.nE>0&&trip.nL>0&&i===trip.nE-1) w.push('Mañana tenéis el vuelo temprano: deja las maletas hechas y el traslado al aeropuerto reservado.');
+  if(i===trip.nE&&trip.nE>0&&trip.nL>0){
+    w.push('Día de vuelo: salís de Edimburgo por la mañana temprano y llegáis a Londres hacia el mediodía. Planifica solo la tarde.');
+  }
+  ids.forEach(id=>{
+    const c=CLOSE[id]&&CLOSE[id][md], p=byId(id); if(!p) return;
+    if(!c&&HRS[id]&&HRS[id][md]==='cerrado'){ w.push(p.n+' está cerrado este día.'); return; }
+    if(!c) return;
+    w.push(c===1?p.n+' está cerrado este día.':c);
+  });
+  return w;
+}
+
+/* ---------- Mapa esquemático (sin teselas, dibujado con las coordenadas) ---------- */
+const TYPE_COL={historia:'#8b5a2b',museos:'#6a4c93',paseos:'#2e8b57',comida:'#d2691e',vistas:'#1982c4',barato:'#c2185b',tienda:'#0b6e8a',juego:'#6b7280',pokemon:'#c79100'};
+
+/* Fondo del mapa dibujado a mano: ríos, parques y calles principales (coordenadas aproximadas) */
+const GEO={
+  edimburgo:[
+    {k:'park',p:[[55.9500,-3.2090],[55.9522,-3.2070],[55.9520,-3.1840],[55.9500,-3.1840],[55.9482,-3.1960],[55.9488,-3.2050]]},
+    {k:'park',p:[[55.9420,-3.1760],[55.9500,-3.1640],[55.9555,-3.1560],[55.9540,-3.1420],[55.9420,-3.1380],[55.9350,-3.1560]]},
+    {k:'water',p:[[55.9560,-3.2380],[55.9540,-3.2250],[55.9522,-3.2180],[55.9545,-3.2090],[55.9600,-3.2000],[55.9700,-3.1900],[55.9760,-3.1800]],n:'Water of Leith',at:1},
+    {k:'road',p:[[55.9486,-3.1999],[55.9495,-3.1900],[55.9503,-3.1830],[55.9510,-3.1770],[55.9526,-3.1727]],n:'Royal Mile',at:2},
+    {k:'road',p:[[55.9524,-3.2090],[55.9522,-3.1960],[55.9520,-3.1840]],n:'Princes Street',at:1}
+  ],
+  londres:[
+    {k:'park',p:[[51.5027,-0.1527],[51.5131,-0.1589],[51.5120,-0.1760],[51.5080,-0.1880],[51.5040,-0.1870],[51.5020,-0.1700]],n:'Hyde Park',at:2},
+    {k:'park',p:[[51.5035,-0.1460],[51.5065,-0.1380],[51.5050,-0.1330],[51.5010,-0.1340],[51.5005,-0.1420]]},
+    {k:'park',p:[[51.5232,-0.1600],[51.5262,-0.1470],[51.5335,-0.1500],[51.5340,-0.1630],[51.5290,-0.1700]],n:"Regent's Park",at:0},
+    {k:'water',p:[[51.4805,-0.1700],[51.4850,-0.1560],[51.4875,-0.1265],[51.4945,-0.1230],[51.5008,-0.1219],[51.5063,-0.1197],[51.5086,-0.1169],[51.5107,-0.1042],[51.5079,-0.0877],[51.5055,-0.0754],[51.5040,-0.0640],[51.5020,-0.0500],[51.4990,-0.0340],[51.4900,-0.0240],[51.4850,-0.0120],[51.4860,-0.0030]],n:'Támesis',at:9}
+  ]
+};
+const DSHORT=['dom','lun','mar','mié','jue','vie','sáb'];
+const mdLabel=md=>{ const d=new Date(Date.UTC(2026,+md.slice(0,2)-1,+md.slice(3))); return DSHORT[d.getUTCDay()]+' '+(+md.slice(3)); };
+function hrsLine(p){
+  const c=cityOf(p), days=c==='edimburgo'?['12-19','12-20','12-21','12-22']:['12-23','12-24','12-25','12-26','12-27'], h=HRS[p.id]||{};
+  return days.map(md=>mdLabel(md)+' '+(h[md]||'sin confirmar')).join(' · ')+(c==='londres'&&!h['12-25']?'. Google Maps solo da hasta el 24: confirma el 25, 26 y 27.':'. Según Google Maps, 18/12.');
+}
+function drawMap(items,o){
+  o=o||{};
+  const pts=items.filter(p=>COORDS[p.id]); if(!pts.length) return '';
+  const la=pts.map(p=>COORDS[p.id][0]), lo=pts.map(p=>COORDS[p.id][1]);
+  const minLa=Math.min(...la), maxLa=Math.max(...la), minLo=Math.min(...lo), maxLo=Math.max(...lo);
+  const k=Math.cos((minLa+maxLa)/2*Math.PI/180);
+  const w=Math.max((maxLo-minLo)*k,1e-4), h=Math.max(maxLa-minLa,1e-4);
+  const W=600, pad=34, H=Math.min(440,Math.max(220,Math.round((W-2*pad)*h/w)+2*pad));
+  const sc=Math.min((W-2*pad)/w,(H-2*pad)/h), ox=(W-w*sc)/2, oy=(H-h*sc)/2;
+  const xy=p=>[ox+(COORDS[p.id][1]-minLo)*k*sc, oy+(maxLa-COORDS[p.id][0])*sc];
+  const mid=(minLa+maxLa)/2, gx=(la,lo)=>[ox+(lo-minLo)*k*sc, oy+(maxLa-la)*sc];
+  const cid='mc'+Math.random().toString(36).slice(2,7);
+  let s='<svg class="smap" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mapa esquemático con '+pts.length+' lugares"><defs><clipPath id="'+cid+'"><rect width="'+W+'" height="'+H+'" rx="10"/></clipPath></defs><rect width="'+W+'" height="'+H+'" rx="10" class="smbg"/><g clip-path="url(#'+cid+')">';
+  const geoSets=[]; if(maxLa>55) geoSets.push(GEO.edimburgo); if(minLa<52) geoSets.push(GEO.londres);
+  geoSets.forEach(set=>set.forEach(f=>{
+    const q=f.p.map(c=>gx(c[0],c[1]).map(v=>v.toFixed(1)).join(',')).join(' ');
+    if(f.k==='park') s+='<polygon class="sm-park" points="'+q+'"/>';
+    else s+='<polyline class="sm-'+f.k+'" points="'+q+'"/>';
+    if(f.n){ const c=gx(f.p[f.at][0],f.p[f.at][1]); if(c[0]>20&&c[0]<W-20&&c[1]>14&&c[1]<H-6) s+='<text class="sm-geo sm-geo-'+f.k+'" x="'+c[0].toFixed(1)+'" y="'+(c[1]-(f.k==='park'?0:9)).toFixed(1)+'" text-anchor="middle">'+esc(f.n)+'</text>'; }
+  }));
+  if(o.line&&pts.length>1) s+='<polyline class="smline" points="'+pts.map(p=>xy(p).map(v=>v.toFixed(1)).join(',')).join(' ')+'"/>';
+  const boxes=pts.map(p=>{ const [x,y]=xy(p), r=(o.numbers?13:9); return [x-r,y-r,x+r,y+r]; });
+  const hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+  pts.forEach((p,n)=>{
+    const [x,y]=xy(p), col=TYPE_COL[p.t[0]]||'#555';
+    s+='<g class="dot" data-id="'+p.id+'" role="button" tabindex="0" aria-label="'+esc(p.n)+'"><title>'+esc(p.n)+'</title><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(o.numbers?12:8)+'" fill="'+col+'"/>'
+      +(o.numbers?'<text x="'+x.toFixed(1)+'" y="'+(y+4.5).toFixed(1)+'" text-anchor="middle">'+(n+1)+'</text>':'')
+      +(()=>{ const nm=p.n.length>24?p.n.slice(0,23)+'…':p.n, wd=nm.length*5.9+6, off=(o.numbers?16:12);
+          const opts=[[x+off,y-6,x+off+wd,y+6,'start',x+off],[x-off-wd,y-6,x-off,y+6,'end',x-off]];
+          for(const b of opts){ if(b[0]<2||b[2]>W-2) continue; if(boxes.some((q,j)=>j!==n&&hit(b,q))) continue; boxes.push(b);
+            return '<text class="sm-lab" x="'+b[5].toFixed(1)+'" y="'+(y+4).toFixed(1)+'" text-anchor="'+b[4]+'">'+esc(nm)+'</text>'; }
+          return ''; })()+'</g>';
+  });
+  return s+'</g></svg>';
+}
+function legend(items){
+  const seen=[...new Set(items.filter(p=>COORDS[p.id]).map(p=>p.t[0]))];
+  return '<p class="smleg">'+seen.map(t=>'<span><i style="background:'+(TYPE_COL[t]||'#555')+'"></i>'+esc(LABEL[t]||t)+'</span>').join('')+'</p>';
+}
+function renderMap(list){
+  const box=$('mapsvg'), pts=list.filter(p=>COORDS[p.id]);
+  $('mapinfo').innerHTML='';
+  if(!pts.length){ box.innerHTML='<p class="empty">No hay lugares con ubicación para mostrar.</p>'; return; }
+  const la=pts.map(p=>COORDS[p.id][0]);
+  if(Math.max(...la)-Math.min(...la)>1){ box.innerHTML='<p class="empty">Elige Edimburgo o Londres en el filtro para ver el mapa.</p>'; return; }
+  box.innerHTML=drawMap(pts)+legend(pts);
+}
+function showDot(id){
+  const p=byId(id); if(!p) return;
+  $('mapinfo').innerHTML='<b>'+esc(pname(p))+'</b> · <a href="'+mapUrl(p)+'" target="_blank" rel="noopener">Ver en Google Maps</a> '+addSel(p);
+}
+
+/* ---------- Añadir al itinerario ---------- */
+function addSel(p){
+  const c=cityOf(p), opts=[];
+  for(let i=0;i<nDays();i++) if(dayCity(i)===c) opts.push('<option value="'+i+'">'+esc(dayLabel(i,true))+'</option>');
+  return opts.length?'<select class="addday" data-id="'+p.id+'" aria-label="Añadir '+esc(p.n)+' al itinerario"><option value="">+ Al itinerario</option>'+opts.join('')+'</select>':'';
+}
+function addToDay(ids,i){
+  fixDays(); let n=0;
+  ids.forEach(id=>{ const p=byId(id); if(p&&cityOf(p)===dayCity(i)&&!trip.days[i].includes(id)){ trip.days[i].push(id); n++; } });
+  saveTrip();
+  toast(n?('Añadido a '+dayLabel(i,true)):'Ya estaba en ese día');
+  if(city==='plan') renderPlan();
+}
+
+/* ---------- Itinerario ---------- */
+const legKm=(a,b)=>COORDS[a.id]&&COORDS[b.id]?dist(a,b):null;
+function renderDayTabs(){
+  let h='';
+  for(let i=0;i<nDays();i++){
+    const n=(trip.days[i]||[]).length, d=dayDate(i).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+    h+='<button type="button" class="dtab '+(dayCity(i)==='edimburgo'?'de':'dl')+'" data-act="day" data-i="'+i+'" aria-pressed="'+(i===curDay)+'"><b>Día '+(i+1)+'</b><small>'+esc(d)+'</small><small>'+(n?n+' lugares':'vacío')+'</small></button>';
+  }
+  $('day-tabs').innerHTML=h||'<p class="empty">Elige al menos un día en Edimburgo o en Londres.</p>';
+}
+function renderDay(){
+  if(!nDays()){ $('day-view').innerHTML=''; return; }
+  const i=curDay, ps=(trip.days[i]||[]).map(byId).filter(Boolean);
+  let h='<h3 class="dh">'+esc(dayLabel(i))+' <span class="tag">'+NAMES[dayCity(i)]+'</span></h3>';
+  const w=dayWarns(i);
+  if(w.length) h+='<ul class="warns">'+w.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  if(!ps.length) h+='<p class="empty">Este día está vacío. Añade lugares con "+ Al itinerario" en las fichas o pulsa "Proponer un día".</p>';
+  else{
+    let km=0;
+    h+='<ol class="rlist dlist">'+ps.map((p,k)=>{
+      let leg=''; if(k>0){ const d=legKm(ps[k-1],p); if(d!=null){ km+=d; leg='<span class="leg">'+fmtKm(d)+' · unos '+fmtMin(d)+' a pie</span>'; } }
+      const c=costOf(p), cs=c?(c.v?'£'+fmtGBP(c.v)+' por persona':'gratis'):'sin precio';
+      return '<li>'+leg+'<span class="stop">'+esc(p.n)+'</span> <span class="hint">· '+cs+' · <a href="'+mapUrl(p)+'" target="_blank" rel="noopener">mapa</a></span>'
+        +'<span class="mv"><button type="button" class="mini" data-act="up" data-k="'+k+'" aria-label="Subir" '+(k===0?'disabled':'')+'>↑</button>'
+        +'<button type="button" class="mini" data-act="down" data-k="'+k+'" aria-label="Bajar" '+(k===ps.length-1?'disabled':'')+'>↓</button>'
+        +'<button type="button" class="mini" data-act="del" data-k="'+k+'" aria-label="Quitar '+esc(p.n)+'">✕</button></span></li>';
+    }).join('')+'</ol>';
+    h+='<p class="rsum"><b>'+ps.length+' paradas</b>'+(km?' · unos '+fmtKm(km)+' entre paradas · unos '+fmtMin(km)+' caminando':'')+'</p>';
+    const mp=drawMap(ps,{line:true,numbers:true}); if(mp&&ps.filter(p=>COORDS[p.id]).length>1) h+='<div class="smapbox">'+mp+'</div>';
+  }
+  h+='<div class="ractions">';
+  if(ps.length>1) h+='<a class="btn" href="'+dirUrl(ps,'walking')+'" target="_blank" rel="noopener">Abrir el día en Google Maps (a pie)</a>';
+  else if(ps.length===1) h+='<a class="btn" href="'+mapUrl(ps[0])+'" target="_blank" rel="noopener">Ver en Google Maps</a>';
+  h+='<button type="button" class="btn" data-act="fill">Proponer un día</button>';
+  if(ps.length) h+='<button type="button" class="btn" data-act="clear">Vaciar el día</button><button type="button" class="btn" data-act="copyday">Copiar el día</button>';
+  h+='<button type="button" class="btn" data-act="print">Imprimir o guardar en PDF</button><span id="day-msg" class="empty" style="align-self:center;font-size:14px"></span></div>';
+  if(ps.length>1) h+='<p class="rmsg" style="font-size:13px;margin-top:10px">Google Maps admite hasta 9 paradas intermedias. Las distancias son estimaciones.</p>';
+  $('day-view').innerHTML=h;
+}
+function fillDay(i){
+  const c=dayCity(i), md=isoMD(i), used=new Set(trip.days.flat());
+  let pool=PLACES.filter(p=>cityOf(p)===c&&p.c!=='tcg'&&COORDS[p.id]&&!used.has(p.id)&&!(isFood(p)&&!FOOD[p.id].also)&&!isClosed(p.id,md)&&!isDoubt(p.id,md)&&p.id!=='e-rosslyn');
+  const fav=pool.filter(p=>favs.has(p.id)); if(fav.length>=3) pool=fav;
+  if(pool.length<2) return 0;
+  const k=Math.min(4,pool.length); let best,bt=Infinity;
+  pool.forEach(s=>{ const p=buildPath(pool,s,k), d=pathKm(p); if(d<bt){ bt=d; best=p; } });
+  const last=best[best.length-1];
+  const eat=PLACES.filter(p=>isFood(p)&&p.c===c&&COORDS[p.id]&&!used.has(p.id)&&!best.includes(p)&&prOf(p)&&prOf(p)<=2).sort((a,b)=>dist(last,a)-dist(last,b))[0];
+  const add=best.map(p=>p.id).concat(eat?[eat.id]:[]);
+  trip.days[i]=trip.days[i].concat(add.filter(id=>!trip.days[i].includes(id)));
+  return add.length;
+}
+function dayText(i){
+  const ps=(trip.days[i]||[]).map(byId).filter(Boolean);
+  return dayLabel(i)+' ('+NAMES[dayCity(i)]+')\n'+(ps.length?ps.map((p,k)=>(k+1)+'. '+p.n).join('\n'):'(vacío)');
+}
+
+/* ---------- Presupuesto ---------- */
+function renderBudget(){
+  if(!nDays()){ $('budget').innerHTML=''; return; }
+  let tot=0, unk=0, rows='';
+  for(let i=0;i<nDays();i++){
+    let s=0; const u=[];
+    (trip.days[i]||[]).map(byId).filter(Boolean).forEach(p=>{ const c=costOf(p); if(c) s+=c.v; else u.push(p.n); });
+    tot+=s; unk+=u.length;
+    rows+='<tr><td>'+esc(dayLabel(i,true))+'</td><td class="num">£'+fmtGBP(s)+'</td><td class="num">£'+fmtGBP(s*trip.people)+'</td><td>'+(u.length?esc(u.join(', ')):'<span class="empty">-</span>')+'</td></tr>';
+  }
+  $('budget').innerHTML='<div class="tw"><table class="ctable"><thead><tr><th>Día</th><th class="num">Por persona</th><th class="num">Para '+trip.people+'</th><th>Sin precio</th></tr></thead><tbody>'+rows
+    +'</tbody><tfoot><tr><td><b>Total</b></td><td class="num"><b>£'+fmtGBP(tot)+'</b></td><td class="num"><b>£'+fmtGBP(tot*trip.people)+'</b></td><td>'+unk+' lugares sin precio</td></tr></tfoot></table></div>'
+    +'<p class="rmsg" style="font-size:13px">Suma entradas comprobadas en webs oficiales (castillo, Holyroodhouse, Mary King\'s, Torre de Londres, San Pablo), lugares gratuitos y una comida por cada sitio de la pestaña Comida que tiene un precio de referencia. No incluye transporte, bebidas ni los lugares sin precio. Son importes de adultos y pueden cambiar.</p>';
+}
+
+/* ---------- Reservas y trámites ---------- */
+const BOOK=[
+  {id:'eta',u:'https://www.gov.uk/eta/apply',t:'ETA británico para cada viajero (£20 por persona)',d:'Se pide antes de volar, mejor desde la app oficial UK ETA o en gov.uk. No uses webs intermediarias.',urg:1},
+  {id:'aero',u:'https://edinburghtrams.com/',t:'Traslado al aeropuerto de Edimburgo (miércoles 23)',d:'El vuelo sale temprano. Para 8 personas con maletas, reserva la víspera un taxi grande o dos taxis. Si prefieres tranvía (£4,00), comprueba su primer horario antes.',urg:1},
+  {id:'castle',u:'https://www.edinburghcastle.scot/plan-your-visit/tickets/',t:'Castillo de Edimburgo',d:'Entrada online £23,50 por adulto. Abre de 9:30 a 17:00 del 19 al 22 de diciembre.',urg:1},
+  {id:'mkc',u:'https://www.realmarykingsclose.com/tickets-prices/',t:'Mary King\'s Close',d:'Visita guiada por turnos, desde £25 por adulto. Los domingos cuesta más.',urg:1},
+  {id:'holy',u:'https://www.rct.uk/visit/palace-of-holyroodhouse',t:'Palacio de Holyroodhouse',d:'Abre sáb 19, dom 20, lun 21 y, solo este diciembre, mar 22. Cerrado del 23 al 26. Entrada anticipada de Navidad £22; en taquilla £26.',urg:0},
+  {id:'tower',u:'https://www.hrp.org.uk/tower-of-london/visit/',t:'Torre de Londres',d:'Entrada estándar £38,00. Su web aún no publica el horario del 23 al 27 de diciembre: confírmalo antes de comprar.',urg:0},
+  {id:'sky',u:'https://skygarden.london/',t:'Sky Garden',d:'Gratis, pero con reserva online. Para tus fechas: 23 y 27 normal, 24 cierra a las 18:00, 25 cerrado, 26 bares hasta las 21:00.',urg:0},
+  {id:'paul',u:'https://www.stpauls.co.uk/planning-your-visit',t:'Catedral de San Pablo',d:'Entrada £27 por adulto.',urg:0},
+  {id:'nav',u:'',t:'Comida de Navidad en Londres (24 o 25)',d:'Para 8 personas hace falta mesa reservada: el 25 solo abren algunos restaurantes de Chinatown, pubs y menús cerrados de hotel.',urg:1},
+  {id:'cena',u:'',t:'Cena para 8 personas',d:'Un grupo grande necesita mesa reservada, sobre todo en estas fechas.',urg:1},
+  {id:'tea',u:'',t:'Afternoon tea en Londres',d:'Se reserva con antelación y suele ser de los planes más caros.',urg:0}
+];
+function renderBook(){
+  const done=BOOK.filter(b=>checks[b.id]).length;
+  $('book').innerHTML='<p class="rsum"><b>'+done+' de '+BOOK.length+'</b> hechas</p><ul class="blist">'+BOOK.map(b=>
+    '<li><label><input type="checkbox" data-chk="'+b.id+'"'+(checks[b.id]?' checked':'')+'> <span><b>'+esc(b.t)+'</b>'+(b.urg?' <span class="tag loc">Antes de salir</span>':'')+'<br><span class="empty">'+esc(b.d)+'</span>'+(b.u?' <a href="'+b.u+'" target="_blank" rel="noopener">Enlace oficial</a>':'')+'</span></label></li>').join('')+'</ul>';
+}
+
+/* ---------- Comparar favoritos entre varias personas ---------- */
+const CODE_IDS=PLACES.map(p=>p.id);
+function encodeFavs(set){
+  const bits=CODE_IDS.map(id=>set.has(id)?1:0); while(bits.length%4) bits.push(0);
+  let h=''; for(let i=0;i<bits.length;i+=4) h+=(bits[i]*8+bits[i+1]*4+bits[i+2]*2+bits[i+3]).toString(16);
+  return 'G1-'+h;
+}
+function decodeCode(c){
+  const h=c.slice(3), out=new Set();
+  for(let i=0;i<h.length;i++){
+    const v=parseInt(h[i],16); if(isNaN(v)) return null;
+    for(let b=0;b<4;b++) if(v&(8>>b)){ const idx=i*4+b; if(idx<CODE_IDS.length) out.add(CODE_IDS[idx]); }
+  }
+  return out;
+}
+function parseCmp(text){
+  const out=[]; let n=0;
+  text.split(/\n/).forEach(line=>{
+    const m=line.match(/G1-[0-9a-fA-F]+/); if(!m) return;
+    const set=decodeCode(m[0].toLowerCase()); if(!set) return; n++;
+    out.push({name:line.slice(0,m.index).replace(/[\s:·|\-–—]+$/,'').trim()||('Persona '+n),set});
+  });
+  return out;
+}
+function renderCmp(){
+  const others=parseCmp(cmpText), mine=(myName||'Yo').trim()||'Yo';
+  const all=(favs.size&&!others.some(o=>norm(o.name)===norm(mine))?[{name:mine,set:favs}]:[]).concat(others);
+  $('c-code').textContent=favs.size?encodeFavs(favs):'(marca primero algún "Me gusta")';
+  if(!all.length){ $('c-out').innerHTML='<p class="empty">Marca tus favoritos y pega aquí los códigos de los demás para ver los lugares que coinciden.</p>'; return; }
+  const minV=Math.max(1,Math.min(all.length,+$('c-min').value||1));
+  const rows=PLACES.map(p=>({p,who:all.filter(a=>a.set.has(p.id)).map(a=>a.name)})).filter(r=>r.who.length>=minV)
+    .sort((a,b)=>b.who.length-a.who.length||a.p.n.localeCompare(b.p.n,'es')).slice(0,60);
+  $('c-out').innerHTML='<p class="rsum"><b>'+all.length+' personas</b>: '+esc(all.map(a=>a.name).join(', '))+'</p>'
+    +(rows.length?'<div class="tw"><table class="ctable"><thead><tr><th>Lugar</th><th class="num">Votos</th><th>Quién</th><th></th></tr></thead><tbody>'
+      +rows.map(r=>'<tr><td>'+esc(pname(r.p))+' <span class="empty">('+NAMES[cityOf(r.p)]+')</span></td><td class="num"><b>'+r.who.length+'</b>/'+all.length+'</td><td>'+esc(r.who.join(', '))+'</td><td>'+addSel(r.p)+'</td></tr>').join('')
+      +'</tbody></table></div>':'<p class="empty">Ningún lugar llega a '+minV+' votos. Baja el mínimo.</p>');
+}
+
+/* ---------- Imprimir ---------- */
+function printPlan(){
+  let h='<h1>Itinerario · Edimburgo y Londres</h1>';
+  for(let i=0;i<nDays();i++){
+    const ps=(trip.days[i]||[]).map(byId).filter(Boolean), w=dayWarns(i);
+    h+='<h2>'+esc(dayLabel(i))+' · '+NAMES[dayCity(i)]+'</h2>'+(w.length?'<ul>'+w.map(x=>'<li><i>'+esc(x)+'</i></li>').join('')+'</ul>':'')
+      +(ps.length?'<ol>'+ps.map(p=>{ const c=costOf(p); return '<li>'+esc(p.n)+(c&&c.v?' · £'+fmtGBP(c.v)+' por persona':'')+'</li>'; }).join('')+'</ol>':'<p>(sin planes)</p>');
+  }
+  $('print-plan').innerHTML=h;
+  document.body.classList.add('pp');
+  try{ window.print(); }catch(e){ toast('No se pudo abrir la impresión. Usa Ctrl+P.'); }
+  setTimeout(()=>document.body.classList.remove('pp'),1500);
+}
+
+/* ---------- Panel Plan ---------- */
+function renderPlan(){
+  fixDays();
+  $('t-start').value=trip.start; $('t-ne').value=trip.nE; $('t-nl').value=trip.nL; $('t-people').value=trip.people;
+  if($('c-name')!==document.activeElement) $('c-name').value=myName;
+  renderDayTabs(); renderDay(); renderBudget(); renderBook(); renderCmp();
+}
+function setNums(){
+  const sel=(id,max)=>{ let h=''; for(let i=0;i<=max;i++) h+='<option value="'+i+'">'+i+'</option>'; $(id).innerHTML=h; };
+  sel('t-ne',7); sel('t-nl',8); $('c-min').innerHTML=[1,2,3,4,5,6,7,8].map(n=>'<option value="'+n+'"'+(n===2?' selected':'')+'>'+n+'</option>').join('');
+}
+setNums();
+$('t-start').addEventListener('change',e=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ trip.start=e.target.value; saveTrip(); renderPlan(); } });
+$('t-ne').addEventListener('change',e=>{ trip.nE=+e.target.value; fixDays(); saveTrip(); renderPlan(); });
+$('t-nl').addEventListener('change',e=>{ trip.nL=+e.target.value; fixDays(); saveTrip(); renderPlan(); });
+$('t-people').addEventListener('change',e=>{ trip.people=Math.max(1,Math.min(20,+e.target.value||1)); saveTrip(); renderPlan(); });
+$('c-name').addEventListener('input',e=>{ myName=e.target.value; store(NAMEKEY,myName); });
+$('c-in').value=cmpText;
+$('c-in').addEventListener('input',e=>{ cmpText=e.target.value; store(CMPKEY,cmpText); });
+$('c-go').addEventListener('click',renderCmp);
+$('c-min').addEventListener('change',renderCmp);
+$('c-copy').addEventListener('click',async()=>{
+  const txt=((myName||'Yo').trim()||'Yo')+': '+encodeFavs(favs);
+  try{ await navigator.clipboard.writeText(txt); $('c-copied').textContent='Copiado'; }
+  catch(e){ $('c-copied').textContent='No se pudo copiar. Copia el código a mano.'; }
+});
+$('panel-plan').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const a=b.dataset.act, i=curDay, k=+b.dataset.k;
+  if(a==='day'){ curDay=+b.dataset.i; renderDayTabs(); renderDay(); return; }
+  const d=trip.days[i];
+  if(a==='up'&&k>0) [d[k-1],d[k]]=[d[k],d[k-1]];
+  else if(a==='down'&&k<d.length-1) [d[k+1],d[k]]=[d[k],d[k+1]];
+  else if(a==='del') d.splice(k,1);
+  else if(a==='clear') trip.days[i]=[];
+  else if(a==='fill'){ const n=fillDay(i); if(!n) toast('No quedan lugares libres para proponer en esa ciudad.'); }
+  else if(a==='print'){ printPlan(); return; }
+  else if(a==='copyday'){
+    try{ await navigator.clipboard.writeText(dayText(i)); $('day-msg').textContent='Copiado'; }
+    catch(err){ $('day-msg').textContent='No se pudo copiar.'; }
+    return;
+  }
+  saveTrip(); renderPlan();
+});
+$('panel-plan').addEventListener('change',e=>{
+  const c=e.target.closest('[data-chk]');
+  if(c){ checks[c.dataset.chk]=c.checked; store(CHKKEY,JSON.stringify(checks)); renderBook(); return; }
+  const s=e.target.closest('.addday'); if(s&&s.value){ addToDay([s.dataset.id],+s.value); s.value=''; }
+});
+$('grid').addEventListener('change',e=>{ const s=e.target.closest('.addday'); if(s&&s.value){ addToDay([s.dataset.id],+s.value); s.value=''; } });
+$('mapinfo').addEventListener('change',e=>{ const s=e.target.closest('.addday'); if(s&&s.value){ addToDay([s.dataset.id],+s.value); s.value=''; } });
+$('mapsvg').addEventListener('click',e=>{ const g=e.target.closest('.dot'); if(g) showDot(g.dataset.id); });
+$('mapsvg').addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const g=e.target.closest('.dot'); if(g){ e.preventDefault(); showDot(g.dataset.id); } });
+$('mapbox').addEventListener('toggle',()=>{ if($('mapbox').open) render(); });
+$('q').addEventListener('input',render);
+$('compact').addEventListener('change',render);
+$('surprise').addEventListener('click',()=>{
+  const cards=[...document.querySelectorAll('.card')]; if(!cards.length) return;
+  const c=cards[Math.floor(Math.random()*cards.length)];
+  c.classList.add('spot'); c.scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(()=>c.classList.remove('spot'),3000);
+});
+$('r-out').addEventListener('click',e=>{
+  if(e.target.id!=='r-addday'||!lastPath) return;
+  const i=+$('r-day').value; addToDay(lastPath.filter(p=>!p.hub).map(p=>p.id),i);
+});
+function dayAddHtml(){
+  const c=routeCity(), opts=[]; if(c==='todos') return '';
+  for(let i=0;i<nDays();i++) if(dayCity(i)===c) opts.push('<option value="'+i+'">'+esc(dayLabel(i,true))+'</option>');
+  return opts.length?'<div class="ractions" style="margin-top:8px"><select id="r-day" aria-label="Día del itinerario" class="addday-sel">'+opts.join('')+'</select><button class="btn" type="button" id="r-addday">Añadir este recorrido al día</button></div>':'';
+}
+fixDays();
+
+/* ---------- Si llueve: alternativas de interior por día ---------- */
+const RAIN={
+  edimburgo:['e-nms','e-gallery','e-castle','e-marykings','e-holyrood','e-whisky','e-sheep','e-coldtown','e-chao','e-mosque','e-nile','e-chezjules','e-bariuma','e-banhmi','t-mox','t-blacklion','t-nk','t-trainers','t-pokecards','t-thistle'],
+  londres:['l-bm','l-ng','l-vam','l-tate','l-nhm','t-science','l-tower','l-stpauls','l-sky','l-borough','l-greenwich','l-george','l-tea','l-madison','l-aviary','l-pizzaunion','l-marugame','l-maries','t-forbidden','t-cardcop','t-brotherhood','t-brotherhoodcafe','t-mythic','t-ichibang']
+};
+const RAINNOTE={'e-castle':'Parte de la visita es al aire libre.','e-holyrood':'Incluye un tramo al aire libre.','l-tower':'Parte de la visita es al aire libre.','l-borough':'Mercado cubierto en parte.','l-greenwich':'Cutty Sark y Museo Marítimo son de interior.','t-science':'Gratis. Está junto al V&A y el Museo de Historia Natural.'};
+function stat(id,md){
+  const c=CLOSE[id]&&CLOSE[id][md], h=HRS[id]&&HRS[id][md];
+  if(c===1||h==='cerrado') return {k:'c',t:'Cerrado'};
+  if(typeof c==='string'&&/sin (confirmar|publicar)/.test(c)) return {k:'d',t:'Horario sin confirmar',n:c};
+  if(h) return {k:'o',t:h,n:typeof c==='string'?c:''};
+  if(typeof c==='string') return {k:'d',t:'Revisa el horario',n:c};
+  return {k:'d',t:'Horario sin confirmar',n:''};
+}
+function rainItem(p,md,i,st){
+  const c=costOf(p), pr=c?(c.v?'£'+fmtGBP(c.v)+' por persona':'gratis'):'sin precio';
+  return '<div class="ritem"><h4>'+esc(p.n)+' <span class="st'+(st.k==='d'?' d':'')+'">'+esc(st.t)+'</span></h4>'
+    +'<div class="rh">'+esc(p.d)+'</div>'
+    +'<div class="rm">'+esc(pr)+(RAINNOTE[p.id]?' · '+esc(RAINNOTE[p.id]):'')+(st.n?' · '+esc(st.n):'')+'</div>'
+    +'<div class="rrow"><a class="btn" href="'+mapUrl(p)+'" target="_blank" rel="noopener">Ver en mapa</a><button class="btn" type="button" data-rday="'+i+'" data-rid="'+p.id+'">+ Al día</button></div></div>';
+}
+function renderRain(){
+  fixDays(); let h='';
+  for(let i=0;i<nDays();i++){
+    const md=isoMD(i), c=dayCity(i), ps=RAIN[c].map(byId).filter(Boolean), open=[], doubt=[], closed=[];
+    ps.forEach(p=>{ const st=stat(p.id,md); (st.k==='o'?open:st.k==='d'?doubt:closed).push([p,st]); });
+    let b='';
+    if(md==='12-25') b+='<div class="rspecial"><b>Día de Navidad, con lluvia y sin transporte</b>No funcionan metro, autobuses, Overground ni Elizabeth Line, y casi todo está cerrado. Lo que sí hay: comida de Navidad reservada en un pub u hotel, restaurantes de Chinatown que abren (según Londonist), y los servicios religiosos de San Pablo y Westminster Abbey, abiertos al público. Reservad cerca del hotel para no depender de transporte. Mira Info para la lista.</div>';
+    if(md==='12-24'||md==='12-26') b+='<div class="rspecial"><b>Cierres de Navidad</b>Los museos grandes están cerrados el 24 y el 26, así que con lluvia lo que queda son sitios sin cierre confirmado, comida, pubs y tiendas. Confirma antes de ir.</div>';
+    b+=open.map(x=>rainItem(x[0],md,i,x[1])).join('');
+    if(md==='12-25'||md==='12-26'){ if(doubt.length) b+='<p class="rclosed"><b>Sin horario confirmado (es probable que estén cerrados o con horario reducido, llama antes):</b> '+esc(doubt.map(x=>x[0].n).join(', '))+'.</p>'; }
+    else b+=doubt.map(x=>rainItem(x[0],md,i,x[1])).join('');
+    if(!open.length&&!(doubt.length&&md!=='12-25'&&md!=='12-26')) b+='<p class="empty">No tengo ningún sitio de interior con horario confirmado para este día.</p>';
+    if(closed.length) b+='<p class="rclosed"><b>Cerrado este día:</b> '+esc(closed.map(x=>x[0].n).join(', '))+'.</p>';
+    h+='<details class="rday"'+(i===0?' open':'')+'><summary>'+esc(dayLabel(i))+' <span class="tag">'+NAMES[c]+'</span></summary><div class="rbody">'+b+'</div></details>';
+  }
+  $('rain-days').innerHTML=h||'<p class="empty">Configura las fechas en la pestaña Plan.</p>';
+}
+$('rain-days').addEventListener('click',e=>{ const b=e.target.closest('[data-rid]'); if(!b) return; addToDay([b.dataset.rid],+b.dataset.rday); });
+
+/* ---------- Nuestros hallazgos: lugares apuntados a mano ---------- */
+const MINEKEY='guia-mine'; let mine=[];
+try{ const m=JSON.parse(localStorage.getItem(MINEKEY)||'[]'); if(Array.isArray(m)) mine=m.filter(x=>x&&typeof x.n==='string'); }catch(e){}
+function saveMine(){ store(MINEKEY,JSON.stringify(mine)); updMine(); }
+function updMine(){ const b=$('mine-badge'); b.hidden=!mine.length; b.textContent=mine.length; }
+function mineText(){
+  const head='Añade estos lugares a la guía de Edimburgo y Londres. Para cada uno busca en la web su dirección, horario del 19 al 27 de diciembre (incluida Navidad), precio y si conviene reservar, y añádelo con todos sus datos:';
+  return head+'\n'+mine.map((m,i)=>(i+1)+'. '+[m.n,m.c||'ciudad sin decidir',m.t||'tipo sin decidir',m.note?'nota: '+m.note:'',m.who?'lo encontró '+m.who:''].filter(Boolean).join(' | ')).join('\n');
+}
+function renderMine(){
+  $('mine-list').innerHTML=mine.length?mine.map(m=>
+    '<article class="card"><h3>'+esc(m.n)+'</h3><div class="tags">'+(m.c?'<span class="tag">'+esc(m.c)+'</span>':'')+(m.t?'<span class="tag">'+esc(m.t)+'</span>':'')+'<span class="tag loc">Pendiente de completar</span></div>'
+    +(m.note?'<p>'+esc(m.note)+'</p>':'')+(m.who?'<p class="pt"><b>Lo encontró:</b> '+esc(m.who)+'</p>':'')
+    +'<div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(m.n+' '+(m.c||''))+'" target="_blank" rel="noopener">Buscar en mapa</a><button class="btn mine-x" type="button" data-del="'+esc(String(m.id))+'">Quitar</button></div></article>'
+  ).join(''):'<p class="empty">Todavía no habéis apuntado ningún sitio.</p>';
+  $('mine-tools').hidden=!mine.length; updMine();
+}
+$('mine-form').addEventListener('submit',e=>{
+  e.preventDefault(); const n=$('m-name').value.trim(); if(!n) return;
+  mine.push({id:Date.now(),n:n,c:$('m-city').value,t:$('m-type').value,who:$('m-who').value.trim(),note:$('m-note').value.trim()});
+  saveMine(); $('m-name').value=''; $('m-note').value=''; renderMine(); toast('Añadido a vuestros hallazgos'); $('m-name').focus();
+});
+$('mine-list').addEventListener('click',e=>{ const b=e.target.closest('[data-del]'); if(!b) return; mine=mine.filter(m=>String(m.id)!==b.dataset.del); saveMine(); renderMine(); });
+$('mine-copy').addEventListener('click',async()=>{
+  const t=mineText(), ta=$('mine-text'); ta.value=t; ta.hidden=false;
+  try{ await navigator.clipboard.writeText(t); $('mine-msg').textContent='Copiado. Pégalo en el chat con Claude.'; toast('Lista copiada'); }
+  catch(err){ ta.select(); $('mine-msg').textContent='No se pudo copiar solo. Selecciona el texto de abajo, cópialo y pégalo en el chat.'; }
+});
+$('mine-clear').addEventListener('click',()=>{ if(!mine.length) return; if(window.confirm('¿Vaciar toda la lista de hallazgos de este móvil?')){ mine=[]; saveMine(); $('mine-text').hidden=true; $('mine-msg').textContent=''; renderMine(); } });
+updMine();
+
+render();
+</script>
+</body>
+</html>
